@@ -16,18 +16,18 @@
                 @else
                     <th class="hide-lg">#</th>
                 @endif
-                <th class="text-uppercase fs-10 fs-md-12 fw-700 text-secondary">{{ Logo }}
+                <th class="text-uppercase fs-10 fs-md-12 fw-700 text-secondary">Logo
                 </th>
                 <th class="text-uppercase fs-10 fs-md-12 fw-700 text-secondary">{{ "Name" }}
                 </th>
                 <th class="hide-sm text-uppercase fs-12 fw-700 text-secondary text-nowrap">
-                    {{ Qty Products }}</th>
-                <th class="hide-sm text-uppercase fs-12 fw-700 text-secondary">{{ Created }}
+                    Qty Products</th>
+                <th class="hide-sm text-uppercase fs-12 fw-700 text-secondary">Created
                 </th>
                 <th class="hide-lg text-uppercase fs-12 fw-700 text-secondary">
-                    {{ Categories }}</th>
+                    Categories</th>
                 <th class="text-right text-uppercase fs-10 fs-md-12 fw-700 text-secondary">
-                    {{ Options }}</th>
+                    Options</th>
             </tr>
         </thead>
         <tbody>
@@ -100,7 +100,7 @@
                                         class="text-dark text-truncate-1 fs-6 fw-300">{{ Str::limit($displayText, $charLimit) }}</span>
                                     <a href="javascript:void(0)"
                                         onclick='openRightcanvas({{ $brand->id }})'
-                                        class="fs-6 fw-300 text-primary td-see-more">{{ See More }}</a>
+                                        class="fs-6 fw-300 text-primary td-see-more">See More</a>
                                 @else
                                     <span
                                         class="text-dark text-truncate-1 fs-6 fw-300">{{ $displayText }}</span>
@@ -147,12 +147,12 @@
                                                     fill="#414141" />
                                             </svg>
                                         </span>
-                                        <span  class="fs-6 text-secondary fw-semibold pl-10px">{{Edit}}</span>
+                                        <span  class="fs-6 text-secondary fw-semibold pl-10px">Edit</span>
                                     </a>
                                     @endif
                                     <!--Delete-->
                                     @if(true) {{-- Permission: delete_brand --}}
-                                    <a  href="javascript:void(0)" class="d-flex align-items-center px-20px py-10px hov-bg-light hov-text-primary" onclick="singleDelete({{$brand->id}})" title="{{ Delete }}">
+                                    <a  href="javascript:void(0)" class="d-flex align-items-center px-20px py-10px hov-bg-light hov-text-primary" onclick="singleDelete({{$brand->id}})" title="Delete">
                                         <span>
                                             <svg xmlns="http://www.w3.org/2000/svg" width="10.667"
                                                 height="12" viewBox="0 0 10.667 12">
@@ -162,7 +162,7 @@
                                                     fill="#dc3545" />
                                             </svg>
                                         </span>
-                                        <span class="fs-6 text-danger fw-semibold pl-10px">{{Delete}}</span>
+                                        <span class="fs-6 text-danger fw-semibold pl-10px">Delete</span>
                                     </a>
                                     @endif
                                     <!--Change Logo-->
@@ -179,7 +179,7 @@
                                                     fill="#1983ff" />
                                             </svg>
                                         </span>
-                                        <span class="fs-6 text-secondary fw-semibold pl-10px">{{Change Logo}}</span>
+                                        <span class="fs-6 text-secondary fw-semibold pl-10px">Change Logo</span>
                                     </a>--}}
                                     @endif
                                     <!--View Products-->
@@ -195,7 +195,7 @@
                                                     fill="#1983ff" />
                                             </svg>
                                         </span>
-                                        <span class="fs-6 text-secondary fw-semibold pl-10px">{{View Products}}</span>
+                                        <span class="fs-6 text-secondary fw-semibold pl-10px">View Products</span>
                                     </a>
                                 </div>
                             </div>

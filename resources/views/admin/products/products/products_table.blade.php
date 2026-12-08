@@ -246,6 +246,7 @@
                                     <span class="fs-14 text-secondary fw-500 pl-10px">{{translate('Make a Clone')}}</span>
                                 </a>
                                 @endif
+                                @endif
                                 <!--Delete-->
                                 <a href="javascript:void(0)"
                                     class="d-flex align-items-center px-20px py-10px hov-bg-light hov-text-blue" onclick="singleDelete({{$product->id}})">

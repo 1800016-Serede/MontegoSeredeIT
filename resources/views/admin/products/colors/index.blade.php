@@ -7,7 +7,7 @@
         <div class="mb-4 text-left mt-2 mb-3">
             <div class="row align-items-center">
                 <div class="col-md-6">
-                    <h1 class="h3">{{All Colors}}</h1>
+                    <h1 class="h3">All Colors</h1>
                 </div>
                 @if(true) {{-- Permission: add_color --}}
                     <div class="col-md-6 text-md-right">
@@ -31,12 +31,12 @@
         <div class="card">
             <form class="" id="sort_colors" action="" method="GET">
                 <div class="card-header">
-                    <h5 class="mb-0 h6">{{ Colors }}</h5>
+                    <h5 class="mb-0 h6">Colors</h5>
                     <div class="col-md-5">
                         <div class="form-group mb-0">
                             <input type="text" class="form-control form-control-sm" id="search" name="search"
                                 @isset($sort_search) value="{{ $sort_search }}" @endisset
-                                placeholder="{{ Type color name & Enter }}">
+                                placeholder="Type color name & Enter">
                         </div>
                     </div>
                 </div>
@@ -48,7 +48,7 @@
                         <tr>
                             <th>#</th>
                             <th>{{ "Name" }}</th>
-                            <th class="text-right">{{ Options }}</th>
+                            <th class="text-right">Options</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -60,14 +60,14 @@
                                     @if(true) {{-- Permission: edit_color --}}
                                         <a class="btn btn-soft-primary btn-icon btn-circle btn-sm"
                                             href="{{ route('colors.edit', ['id' => $color->id, 'lang' => env('DEFAULT_LANGUAGE')]) }}"
-                                            title="{{ Edit }}">
+                                            title="Edit">
                                             <i class="fa fa-edit"></i>
                                         </a>
                                     @endif
                                     @if(true) {{-- Permission: delete_color --}}
                                         <a href="#" class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete"
                                             data-href="{{ route('colors.destroy', $color->id) }}"
-                                            title="{{ Delete }}">
+                                            title="Delete">
                                             <i class="fa fa-trash"></i>
                                         </a>
                                     @endif
@@ -104,7 +104,7 @@
             
             $.post('{{ route('business_settings.update.activation') }}', {_token:'{{ csrf_token() }}', type:type, value:value}, function(data){
                 if(data == 1){
-                    AIZ.plugins.notify('success', '{{ Settings updated successfully }}');
+                    AIZ.plugins.notify('success', 'Settings updated successfully');
                 }
                 else{
                     AIZ.plugins.notify('danger', 'Something went wrong');

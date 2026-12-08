@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+
+    <!-- Meta Tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miles Tour - Travel and Tour Booking</title>
+    <meta name="description" content="Miles Montego - A premium Bootstrap 5 template crafted for travel and tour booking. Tailored for travel agencies and booking platforms, it features flight, hotel, and tour reservations, and holiday packages.">
+    <meta name="keywords" content="travel booking template, tour booking, Bootstrap 5 travel template, Miles Montego, hotel booking, flights booking, holiday packages, tour agency website, travel agency template, travel HTML template, booking system, responsive travel template, Bootstrap travel website">
+    <meta name="author" content="Dreams Technologies">
+    <meta name="robots" content="index, follow">
+    <meta name="csrf-token" content="1xZ0jxsRRf9kA7MwpxavB8HklQRHDKz5DbIoxkZC">
+    <meta name="base-url" content="http://127.0.0.1:8899">
+    
+    <!-- Currency Data for JavaScript -->
+    <script>
+        window.currentCurrency = {"id":0,"code":"USD","symbol":"$","name":"US Dollar","exchange_rate":1};
+        window.currentLocale = "en";
+    </script>
+
+<!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="http://127.0.0.1:8899/build/img/apple-touch-icon.png">
+
+    <!-- Favicon -->
+    <link rel="icon" href="http://127.0.0.1:8899/build/img/favicon.png" type="image/x-icon">
+    <link rel="shortcut icon" href="http://127.0.0.1:8899/build/img/favicon.png" type="image/x-icon">
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="http://127.0.0.1:8899/build/css/bootstrap.min.css">
+
+
+    <!-- Theme Settings Js -->
+    <script src="http://127.0.0.1:8899/build/js/theme-script.js"></script>
+
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/animate.css">
+
+    <!-- Main.css -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/meanmenu.css">
+
+    <!-- Tabler Icon CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/plugins/tabler-icons/tabler-icons.css">
+
+    <!-- Fontawesome Icon CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/plugins/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/plugins/fontawesome/css/all.min.css">
+
+
+
+    
+    <!-- Owlcarousel CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/plugins/owlcarousel/owl.carousel.min.css">
+
+    <!-- Datepicker CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/bootstrap-datetimepicker.min.css">
+
+    <!-- Select2 CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/plugins/select2/css/select2.min.css">
+
+    <!-- Iconsax CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/iconsax.css">
+
+
+
+
+
+    <!-- Style CSS -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/style.css">
+
+    <!-- Custom Overrides -->
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/custom.css">
+
+    <link rel="stylesheet" href="http://127.0.0.1:8899/build/css/admin-ui.css">
+</head>
+
+<body class="mm-admin">
+
+	
+
+   
+  
+
+
+<aside class="mm-rail" aria-label="Admin navigation">
+    <div class="mm-rail__brand">
+        <span class="mm-rail__mark" aria-hidden="true">MM</span>
+        <span>
+            <span class="mm-rail__name d-block">Miles Montego</span>
+            <span class="mm-rail__role">Admin console</span>
+        </span>
+    </div>
+
+    <div class="mm-rail__filter">
+        <label class="visually-hidden" for="mm-nav-filter">Filter navigation</label>
+        <input type="text" id="mm-nav-filter" placeholder="Jump to…" autocomplete="off">
+    </div>
+
+    <div class="mm-rail__scroll">
+                    <div class="mm-nav__group">
+                <div class="mm-nav__label">Overview</div>
+                                    <a href="http://127.0.0.1:8899/admin-dashboard"
+                       class="mm-nav__item is-active"
+                        aria-current="page" >
+                        <i class="isax-element-3" aria-hidden="true"></i>
+                        <span>Dashboard</span>
+                    </a>
+                            </div>
+                    <div class="mm-nav__group">
+                <div class="mm-nav__label">Bookings</div>
+                                    <a href="http://127.0.0.1:8899/admin-flight-booking"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-airplane" aria-hidden="true"></i>
+                        <span>Flights</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-hotel-booking"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-buildings-2" aria-hidden="true"></i>
+                        <span>Hotels</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-car-booking"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-car" aria-hidden="true"></i>
+                        <span>Cars</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-tour-booking"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-camera" aria-hidden="true"></i>
+                        <span>Tours</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-cruise-booking"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-ship" aria-hidden="true"></i>
+                        <span>Cruises</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-bus-booking"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-bus" aria-hidden="true"></i>
+                        <span>Buses</span>
+                    </a>
+                            </div>
+                    <div class="mm-nav__group">
+                <div class="mm-nav__label">Content</div>
+                                    <a href="http://127.0.0.1:8899/admin/events"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-calendar-1" aria-hidden="true"></i>
+                        <span>Events</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/event-bookings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-ticket" aria-hidden="true"></i>
+                        <span>Event bookings</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/awards"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-cup" aria-hidden="true"></i>
+                        <span>Awards</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/deals"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-percentage-circle" aria-hidden="true"></i>
+                        <span>Deals</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/destinations"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-location" aria-hidden="true"></i>
+                        <span>Destinations</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/esim-destinations"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-simcard" aria-hidden="true"></i>
+                        <span>eSIM destinations</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/marketing-banners"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-gallery" aria-hidden="true"></i>
+                        <span>Marketing banners</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/partners"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-profile-2user" aria-hidden="true"></i>
+                        <span>Partners</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/corner-notifications"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-notification" aria-hidden="true"></i>
+                        <span>Corner notifications</span>
+                    </a>
+                            </div>
+                    <div class="mm-nav__group">
+                <div class="mm-nav__label">Commerce</div>
+                                    <a href="http://127.0.0.1:8899/admin/products"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-box" aria-hidden="true"></i>
+                        <span>Products</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/product-categories"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-category" aria-hidden="true"></i>
+                        <span>Categories</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/product-reviews"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-star" aria-hidden="true"></i>
+                        <span>Reviews</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-montego-foods"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-cup" aria-hidden="true"></i>
+                        <span>Montego Foods</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-promotions"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-discount-shape" aria-hidden="true"></i>
+                        <span>Promotions</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-payment-gateways"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-card" aria-hidden="true"></i>
+                        <span>Payment gateways</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-plans-settings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-crown" aria-hidden="true"></i>
+                        <span>Plans</span>
+                    </a>
+                            </div>
+                    <div class="mm-nav__group">
+                <div class="mm-nav__label">People</div>
+                                    <a href="http://127.0.0.1:8899/admin/users"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-user" aria-hidden="true"></i>
+                        <span>Users</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/agents"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-people" aria-hidden="true"></i>
+                        <span>Agents</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/agent-permissions"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-shield-tick" aria-hidden="true"></i>
+                        <span>Agent permissions</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-staff"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-profile-tick" aria-hidden="true"></i>
+                        <span>Staff</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/expert-applications"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-teacher" aria-hidden="true"></i>
+                        <span>Expert applications</span>
+                    </a>
+                            </div>
+                    <div class="mm-nav__group">
+                <div class="mm-nav__label">Settings</div>
+                                    <a href="http://127.0.0.1:8899/admin/website-settings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-setting-2" aria-hidden="true"></i>
+                        <span>Website settings</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-account-settings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-user-square" aria-hidden="true"></i>
+                        <span>Account settings</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-security-settings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-security" aria-hidden="true"></i>
+                        <span>Security</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/auth-settings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-lock" aria-hidden="true"></i>
+                        <span>Auth settings</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-countries"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-global" aria-hidden="true"></i>
+                        <span>Countries</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin-currencies"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-money" aria-hidden="true"></i>
+                        <span>Currencies</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/email-templates"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-sms" aria-hidden="true"></i>
+                        <span>Email templates</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/mail-settings"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-sms-tracking" aria-hidden="true"></i>
+                        <span>Mail settings</span>
+                    </a>
+                                    <a href="http://127.0.0.1:8899/admin/providers"
+                       class="mm-nav__item "
+                       >
+                        <i class="isax-plugin" aria-hidden="true"></i>
+                        <span>Providers</span>
+                    </a>
+                            </div>
+            </div>
+
+    <div class="mm-rail__foot">
+        <a href="http://127.0.0.1:8899" target="_blank" rel="noopener">
+            <i class="isax isax-export me-1" aria-hidden="true"></i> View storefront
+        </a>
+    </div>
+</aside>
+
+<div class="mm-rail-backdrop" aria-hidden="true"></div>
+
+
+<div class="mm-shell">
+    <header class="mm-topbar">
+        <button type="button" class="mm-topbar__toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <i class="isax isax-menu-1" aria-hidden="true"></i>
+        </button>
+
+        <div class="mm-topbar__title">
+            <strong>Dashboard</strong>
+            <span class="mm-topbar__crumb">admin-dashboard</span>
+        </div>
+
+        <div class="mm-topbar__spacer"></div>
+
+        <div class="mm-topbar__actions">
+            <a href="http://127.0.0.1:8899/admin/events" class="mm-icon-btn" title="Events">
+                <i class="isax isax-calendar-1" aria-hidden="true"></i>
+            </a>
+            <a href="http://127.0.0.1:8899/admin/corner-notifications" class="mm-icon-btn" title="Notifications">
+                <i class="isax isax-notification" aria-hidden="true"></i>
+            </a>
+            <a href="http://127.0.0.1:8899/admin/users" class="mm-icon-btn" title="Users">
+                <i class="isax isax-user" aria-hidden="true"></i>
+            </a>
+
+            <div class="dropdown">
+                <a href="#" class="mm-profile" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="mm-profile__avatar">A</span>
+                    <span class="d-none d-lg-flex flex-column">
+                        <span class="mm-profile__name">Admin User</span>
+                        <span class="mm-profile__role">Administrator</span>
+                    </span>
+                    <i class="isax isax-arrow-down-1 fs-12 ms-1" aria-hidden="true"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="http://127.0.0.1:8899/admin-account-settings">Account settings</a></li>
+                    <li><a class="dropdown-item" href="http://127.0.0.1:8899/admin-security-settings">Security</a></li>
+                    <li><a class="dropdown-item" href="http://127.0.0.1:8899" target="_blank" rel="noopener">View storefront</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="POST" action="http://127.0.0.1:8899/logout">
+                            <input type="hidden" name="_token" value="1xZ0jxsRRf9kA7MwpxavB8HklQRHDKz5DbIoxkZC" autocomplete="off">                            <button type="submit" class="dropdown-item">Sign out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="mm-main">
+
+    <!-- Page Wrapper -->
+    <div class="content">
+        <div class="container">
+
+            <div class="row">
+
+                <!-- Sidebar -->
+                <div class="col-xl-3 col-lg-4 theiaStickySidebar">
+                                    </div>
+                <!-- /Sidebar -->
+
+                <div class="col-xl-9 col-lg-8">
+                    <div class="row">
+                        <div class="col-xl-3 col-sm-6 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body text-center">
+                                    <span class="avatar avatar rounded-circle bg-success mb-2">
+                                        <i class="isax isax-calendar-15 fs-24"></i>
+                                    </span>
+                                    <p class="mb-1">Total Bookings</p>
+                                    <h5 class="mb-2">0</h5>
+                                    <p class="d-flex align-items-center justify-content-center fs-14">
+                                        <i class="isax isax-arrow-up-15 me-1 text-success"></i>
+                                        0% From Last Month
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body text-center">
+                                    <span class="avatar avatar rounded-circle bg-orange mb-2">
+                                        <i class="isax isax-money-time5 fs-24"></i>
+                                    </span>
+                                    <p class="mb-1">Total Users</p>
+                                    <h5 class="mb-2">1</h5>
+                                    <a href="http://127.0.0.1:8899/admin/users" class="fs-14 link-primary text-decoration-underline">View All</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body text-center">
+                                    <span class="avatar avatar rounded-circle bg-info mb-2">
+                                        <i class="isax isax-money-send5 fs-24"></i>
+                                    </span>
+                                    <p class="mb-1">Total Earnings</p>
+                                    <h5 class="mb-2">KSh 0.00</h5>
+                                    <p class="d-flex align-items-center justify-content-center fs-14">
+                                        <i class="isax isax-arrow-up-5 me-1 text-success"></i>
+                                        0% From Last Month
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body text-center">
+                                    <span class="avatar avatar rounded-circle bg-indigo mb-2">
+                                        <i class="isax isax-magic-star5 fs-24"></i>
+                                    </span>
+                                    <p class="mb-1">Total Agents</p>
+                                    <h5 class="mb-2">0</h5>
+                                    <a href="http://127.0.0.1:8899/admin/agents" class="fs-14 link-primary text-decoration-underline">View All</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Bookings Statistics -->
+                        <div class="col-xl-4 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h6>Bookings Statistics</h6>
+                                        <div class="dropdown ">
+                                            <a href="#" class="dropdown-toggle btn bg-light-200 btn-sm text-gray-6 rounded-pill fw-normal fs-14 d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                                                <i class="isax isax-calendar-2 me-2 fs-14 text-gray-6"></i>2026
+                                            </a>
+                                            <ul class="dropdown-menu  dropdown-menu-end p-3">
+                                                                                                <li>
+                                                    <a href="#" class="dropdown-item rounded-1">
+                                                        <i class="ti ti-point-filled me-1"></i>2026
+                                                    </a>
+                                                </li>
+                                                                                                <li>
+                                                    <a href="#" class="dropdown-item rounded-1">
+                                                        <i class="ti ti-point-filled me-1"></i>2027
+                                                    </a>
+                                                </li>
+                                                                                                <li>
+                                                    <a href="#" class="dropdown-item rounded-1">
+                                                        <i class="ti ti-point-filled me-1"></i>2028
+                                                    </a>
+                                                </li>
+                                                                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="text-center mb-3">
+                                        <div id="admin-booking-chart"></div>
+                                    </div>
+                                                                    </div>
+                            </div>
+                        </div>
+                         <!-- /Bookings Statistics -->
+
+                        <!-- Earnings -->
+                        <div class="col-xl-8 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body pb-0">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h6>Earnings</h6>
+                                        <div class="dropdown ">
+                                            <a href="#" class="dropdown-toggle btn bg-light-200 btn-sm text-gray-6 rounded-pill fw-normal fs-14 d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                                                <i class="isax isax-calendar-2 me-2 fs-14 text-gray-6"></i>2026
+                                            </a>
+                                            <ul class="dropdown-menu  dropdown-menu-end p-3">
+                                                                                                <li>
+                                                    <a href="#" class="dropdown-item rounded-1">
+                                                        <i class="ti ti-point-filled me-1"></i>2026
+                                                    </a>
+                                                </li>
+                                                                                                <li>
+                                                    <a href="#" class="dropdown-item rounded-1">
+                                                        <i class="ti ti-point-filled me-1"></i>2027
+                                                    </a>
+                                                </li>
+                                                                                                <li>
+                                                    <a href="#" class="dropdown-item rounded-1">
+                                                        <i class="ti ti-point-filled me-1"></i>2028
+                                                    </a>
+                                                </li>
+                                                                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                            <div class="mb-2">
+                                                <p class="mb-0">Total Earnings this Year</p>
+                                                <h3>KSh 0.00</h3>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <p class="fs-14">
+                                                    <span class="badge badge-soft-success badge-md border border-success rounded-pill me-2">
+                                                        <i class="isax isax-arrow-up-3"></i>
+                                                        0%
+                                                    </span>
+                                                    vs last month
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div id="admin-earning-chart"></div>
+                                        <!-- Per-service earnings breakdown -->
+                                        <div class="row g-2 mt-2 pb-2">
+                                                                                                                                    <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="border-icon teal fs-14 mb-0">Hotels</h6>
+                                                    <span class="fs-13 fw-medium text-gray-9">KSh 0</span>
+                                                </div>
+                                                <div class="progress mt-1" style="height:4px;">
+                                                    <div class="progress-bar bg-success"
+                                                         style="width:0%"></div>
+                                                </div>
+                                            </div>
+                                                                                        <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="border-icon secondary fs-14 mb-0">Flights</h6>
+                                                    <span class="fs-13 fw-medium text-gray-9">KSh 0</span>
+                                                </div>
+                                                <div class="progress mt-1" style="height:4px;">
+                                                    <div class="progress-bar bg-secondary"
+                                                         style="width:0%"></div>
+                                                </div>
+                                            </div>
+                                                                                        <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="border-icon danger fs-14 mb-0">Tours</h6>
+                                                    <span class="fs-13 fw-medium text-gray-9">KSh 0</span>
+                                                </div>
+                                                <div class="progress mt-1" style="height:4px;">
+                                                    <div class="progress-bar bg-danger"
+                                                         style="width:0%"></div>
+                                                </div>
+                                            </div>
+                                                                                        <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="border-icon purple fs-14 mb-0">Cars</h6>
+                                                    <span class="fs-13 fw-medium text-gray-9">KSh 0</span>
+                                                </div>
+                                                <div class="progress mt-1" style="height:4px;">
+                                                    <div class="progress-bar bg-purple"
+                                                         style="width:0%"></div>
+                                                </div>
+                                            </div>
+                                                                                        <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="border-icon info fs-14 mb-0">Cruises</h6>
+                                                    <span class="fs-13 fw-medium text-gray-9">KSh 0</span>
+                                                </div>
+                                                <div class="progress mt-1" style="height:4px;">
+                                                    <div class="progress-bar bg-info"
+                                                         style="width:0%"></div>
+                                                </div>
+                                            </div>
+                                                                                        <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="border-icon warning fs-14 mb-0">Events</h6>
+                                                    <span class="fs-13 fw-medium text-gray-9">KSh 0</span>
+                                                </div>
+                                                <div class="progress mt-1" style="height:4px;">
+                                                    <div class="progress-bar bg-warning"
+                                                         style="width:0%"></div>
+                                                </div>
+                                            </div>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /Earnings -->                        
+
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Recently Added -->
+                        <div class="col-xl-6 col-xxl-5 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body">
+                                    <h6 class="mb-4">Recently Added</h6>
+                                                                        <div class="text-center py-4">
+                                        <i class="isax isax-add-circle fs-48 text-muted mb-3"></i>
+                                        <h6 class="text-muted">No Recent Additions</h6>
+                                        <p class="fs-14 text-muted">New services will appear here</p>
+                                    </div>
+                                                                    </div>
+                            </div>
+                        </div>
+                        <!-- /Recently Added -->
+
+                        <!-- Recent Invoices -->
+                        <div class="col-xxl-7 col-xl-6 d-flex">
+                            <div class="card shadow-none flex-fill">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-4 gap-2">
+                                        <h6>Latest Invoices</h6>
+                                    </div>
+                                                                        <div class="text-center py-4">
+                                        <i class="isax isax-document-text fs-48 text-muted mb-3"></i>
+                                        <h6 class="text-muted">No Recent Invoices</h6>
+                                        <p class="fs-14 text-muted">Invoice history will appear here</p>
+                                    </div>
+                                                                    </div>
+                            </div>
+                        </div>
+                        <!-- /Recent Invoices -->
+
+                    </div>
+
+                    <!-- Expert Applications -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow-none">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h6>Pending Expert Applications</h6>
+                                        <a href="http://127.0.0.1:8899/admin/expert-applications" class="btn btn-primary btn-sm">View All</a>
+                                    </div>
+                                                                        <div class="text-center py-4">
+                                        <i class="isax isax-user-tick fs-48 text-muted mb-3"></i>
+                                        <h6 class="text-muted">No Pending Applications</h6>
+                                        <p class="fs-14 text-muted">New expert applications will appear here</p>
+                                    </div>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /Expert Applications -->
+
+                    <!-- Add Lists -->
+                    <div class="row row-cols-1 row-cols-md-3 row-cols-xl-6 justify-content-center">
+                        <div class="col">
+                            <div class="card bg-success-100 border-0 shadow-none">
+                               <div class="card-body">
+                                   <h6 class="mb-1">0 Hotels</h6>
+                                   <a href="http://127.0.0.1:8899/add-hotel" class="fs-14 fw-medium link-default text-decoration-underline">Add New Hotels</a>
+                               </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card bg-pink-100 border-0 shadow-none">
+                               <div class="card-body">
+                                   <h6 class="mb-1">0 Flights</h6>
+                                   <a href="http://127.0.0.1:8899/add-flight" class="fs-14 fw-medium link-primary text-decoration-underline">Add New Flight</a>
+                               </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card bg-danger-100 border-0 shadow-none">
+                               <div class="card-body">
+                                   <h6 class="mb-1">0 Tours</h6>
+                                   <a href="http://127.0.0.1:8899/add-tour" class="fs-14 fw-medium link-default text-decoration-underline">Add New Tour</a>
+                               </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card bg-purple-100 border-0 shadow-none">
+                               <div class="card-body">
+                                   <h6 class="mb-1">0 Cars</h6>
+                                   <a href="http://127.0.0.1:8899/add-car" class="fs-14 fw-medium link-default text-decoration-underline">Add New Car</a>
+                               </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card bg-cyan-100 border-0 shadow-none">
+                               <div class="card-body">
+                                   <h6 class="mb-1">0 Cruises</h6>
+                                   <a href="http://127.0.0.1:8899/add-cruise" class="fs-14 fw-medium link-default text-decoration-underline">Add New Cruise</a>
+                               </div>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="card bg-warning-100 border-0 shadow-none">
+                               <div class="card-body">
+                                   <h6 class="mb-1">1 Events</h6>
+                                   <a href="http://127.0.0.1:8899/admin/events/create" class="fs-14 fw-medium link-default text-decoration-underline">Add New Event</a>
+                               </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- /Add Lists -->
+
+                    <!-- Recent Bookings List -->
+                    <div class="card hotel-list mb-0">
+                        <div class="card-body p-0">
+                            <div class="list-header d-flex align-items-center justify-content-between flex-wrap">
+                                <h6 class="">Recent Bookings</h6>
+                                <div class="d-flex align-items-center flex-wrap">
+                                    <div class="dropdown me-3">
+                                        <a href="#" class="dropdown-toggle text-gray-6 btn  rounded border d-inline-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                                           All Types
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-end p-3">
+                                            <li>
+                                                <a href="#" class="dropdown-item rounded-1">Hotels</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item rounded-1">Cars</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item rounded-1">Tours</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item rounded-1">Flights</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="input-icon-start position-relative">
+                                        <span class="icon-addon">
+                                            <i class="isax isax-search-normal-1 fs-14"></i>
+                                        </span>
+                                        <input type="text" class="form-control" placeholder="Search">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Bookings List -->
+                            <div class="custom-datatable-filter table-responsive">
+                                <table class="table datatable">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Service</th>
+                                            <th>Customer</th>
+                                            <th>Type</th>
+                                            <th>Amount</th>
+                                            <th>Booked on</th>
+                                            <th>Status</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                                                                <tr>
+                                            <td colspan="8" class="text-center py-4">
+                                                <i class="isax isax-calendar-tick fs-48 text-muted mb-3"></i>
+                                                <h6 class="text-muted">No Recent Bookings</h6>
+                                                <p class="fs-14 text-muted">Recent bookings will appear here</p>
+                                            </td>
+                                        </tr>
+                                                                            </tbody>
+                                </table>
+                            </div>
+                            <!-- /Recent Bookings List -->
+
+                        </div>
+                    </div>
+                    <!-- /Recent Bookings List -->
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /Page Wrapper -->
+
+    <!-- ========================
+        End Page Content
+    ========================= -->
+
+    </div>
+</div>
+
+
+
+
+
+<!-- Jquery JS -->
+    <script src="http://127.0.0.1:8899/build/js/jquery-3.7.1.min.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="http://127.0.0.1:8899/build/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Wow JS -->
+    <script src="http://127.0.0.1:8899/build/js/wow.min.js"></script>
+
+    <!-- Apex JS -->
+    <script src="http://127.0.0.1:8899/build/plugins/apexchart/apexcharts.min.js"></script>
+    <script src="http://127.0.0.1:8899/build/plugins/apexchart/chart-data.js"></script>
+
+    <!-- MeanMenu Js -->
+    <script src="http://127.0.0.1:8899/build/js/jquery.meanmenu.min.js"></script>
+
+
+
+    
+    <!-- Owlcarousel Js -->
+    <script src="http://127.0.0.1:8899/build/plugins/owlcarousel/owl.carousel.min.js"></script>
+
+    <!-- Sticky Sidebar JS -->
+    <script src="http://127.0.0.1:8899/build/plugins/theia-sticky-sidebar/ResizeSensor.js"></script>
+    <script src="http://127.0.0.1:8899/build/plugins/theia-sticky-sidebar/theia-sticky-sidebar.js"></script>
+
+
+    
+    <!-- Select2 JS -->
+    <script src="http://127.0.0.1:8899/build/plugins/select2/js/select2.min.js"></script>
+
+
+    
+    <!-- Counter JS -->
+    <script src="http://127.0.0.1:8899/build/js/jquery.counterup.min.js"></script>
+    <script src="http://127.0.0.1:8899/build/js/jquery.waypoints.min.js"></script>
+
+    <!-- Datepicker Core JS -->
+    <script src="http://127.0.0.1:8899/build/plugins/moment/moment.js"></script>
+    <script src="http://127.0.0.1:8899/build/js/bootstrap-datetimepicker.min.js"></script>
+
+
+
+
+
+
+
+    <!-- cursor JS -->
+    <script src="http://127.0.0.1:8899/build/js/cursor.js"></script>
+
+
+
+    <!-- Script JS -->
+    <script src="http://127.0.0.1:8899/build/js/script.js"></script>
+
+
+    <!-- Preferences JS (Language, Currency, Wishlist) - Inline -->
+    <script>
+    (function() {
+        'use strict';
+        
+        var baseUrl = document.querySelector('meta[name="base-url"]')?.content || '';
+        var csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        
+        // Language switcher
+        document.querySelectorAll('.language-option').forEach(function(el) {
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
+                var locale = this.dataset.locale;
+                fetch(baseUrl + '/preferences/language', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ locale: locale })
+                }).then(function(response) {
+                    return response.json();
+                }).then(function(data) {
+                    if (data.success) {
+                        window.location.reload();
+                    }
+                }).catch(function(err) {
+                    console.error('Language switch error:', err);
+                    window.location.reload();
+                });
+            });
+        });
+        
+        // Currency switcher
+        document.querySelectorAll('.currency-option').forEach(function(el) {
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
+                var currency = this.dataset.currency;
+                fetch(baseUrl + '/preferences/currency', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ currency: currency })
+                }).then(function(response) {
+                    return response.json();
+                }).then(function(data) {
+                    if (data.success) {
+                        window.location.reload();
+                    }
+                }).catch(function(err) {
+                    console.error('Currency switch error:', err);
+                    window.location.reload();
+                });
+            });
+        });
+        
+        // Currency search filter
+        var searchInput = document.querySelector('.currency-search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                var query = this.value.toLowerCase();
+                document.querySelectorAll('.currency-item').forEach(function(item) {
+                    var code = (item.dataset.currency || '').toLowerCase();
+                    var name = (item.dataset.name || '').toLowerCase();
+                    if (code.includes(query) || name.includes(query)) {
+                        item.classList.remove('hidden-by-search');
+                    } else {
+                        item.classList.add('hidden-by-search');
+                    }
+                });
+            });
+        }
+    })();
+    </script>
+
+    <script>
+(function () {
+    function renderAdminCharts() {
+        if (typeof ApexCharts === 'undefined') return;
+
+        // ── Booking Statistics Donut Chart ────────────────────────────────
+        var bookingEl = document.querySelector('#admin-booking-chart');
+        if (bookingEl) {
+            var bookingData = [];
+            var bLabels = bookingData.map(function(d){ return d.type; });
+            var bSeries = bookingData.map(function(d){ return parseInt(d.count); });
+
+            new ApexCharts(bookingEl, {
+                chart: { height: 180, type: 'donut', toolbar: { show: false } },
+                legend: { show: false },
+                colors: ['#212E47', '#3538CD', '#0E9384', '#CF3425', '#98AA30', '#F59E0B'],
+                series: bSeries.length ? bSeries : [1],
+                labels: bLabels.length ? bLabels : ['No Bookings'],
+                plotOptions: { pie: { donut: { size: '65%' } } },
+                stroke: { width: 3, colors: ['#fff'] },
+                dataLabels: { enabled: false },
+            }).render();
+        }
+
+        // ── Earnings Area Chart ───────────────────────────────────────────
+        var earningEl = document.querySelector('#admin-earning-chart');
+        if (earningEl) {
+            var monthlyData = [0,0,0,0,0,0,0,0,0,0,0,0];
+
+            new ApexCharts(earningEl, {
+                chart: { height: 200, type: 'area', toolbar: { show: false }, zoom: { enabled: false } },
+                colors: ['#1B84FF'],
+                dataLabels: { enabled: false },
+                stroke: { curve: 'smooth', width: 2 },
+                fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+                series: [{ name: 'Earnings (KSh)', data: monthlyData }],
+                xaxis: {
+                    categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+                    labels: { style: { fontSize: '11px' } }
+                },
+                yaxis: {
+                    labels: {
+                        formatter: function(val) {
+                            return 'KSh ' + (val >= 1000 ? (val / 1000).toFixed(1) + 'k' : Math.round(val));
+                        }
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function(val) {
+                            return 'KSh ' + parseFloat(val).toLocaleString('en-KE', { minimumFractionDigits: 2 });
+                        }
+                    }
+                },
+                grid: { strokeDashArray: 4 }
+            }).render();
+        }
+    }
+
+    // Run after DOM + scripts are ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderAdminCharts);
+    } else {
+        // DOM already ready — wait a tick for ApexCharts to initialise
+        setTimeout(renderAdminCharts, 50);
+    }
+})();
+</script>
+
+<script src="http://127.0.0.1:8899/build/js/admin-ui.js"></script>
+
+<script>
+(function () {
+    function renderAdminCharts() {
+        if (typeof ApexCharts === 'undefined') return;
+
+        // ── Booking Statistics Donut Chart ────────────────────────────────
+        var bookingEl = document.querySelector('#admin-booking-chart');
+        if (bookingEl) {
+            var bookingData = [];
+            var bLabels = bookingData.map(function(d){ return d.type; });
+            var bSeries = bookingData.map(function(d){ return parseInt(d.count); });
+
+            new ApexCharts(bookingEl, {
+                chart: { height: 180, type: 'donut', toolbar: { show: false } },
+                legend: { show: false },
+                colors: ['#212E47', '#3538CD', '#0E9384', '#CF3425', '#98AA30', '#F59E0B'],
+                series: bSeries.length ? bSeries : [1],
+                labels: bLabels.length ? bLabels : ['No Bookings'],
+                plotOptions: { pie: { donut: { size: '65%' } } },
+                stroke: { width: 3, colors: ['#fff'] },
+                dataLabels: { enabled: false },
+            }).render();
+        }
+
+        // ── Earnings Area Chart ───────────────────────────────────────────
+        var earningEl = document.querySelector('#admin-earning-chart');
+        if (earningEl) {
+            var monthlyData = [0,0,0,0,0,0,0,0,0,0,0,0];
+
+            new ApexCharts(earningEl, {
+                chart: { height: 200, type: 'area', toolbar: { show: false }, zoom: { enabled: false } },
+                colors: ['#1B84FF'],
+                dataLabels: { enabled: false },
+                stroke: { curve: 'smooth', width: 2 },
+                fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+                series: [{ name: 'Earnings (KSh)', data: monthlyData }],
+                xaxis: {
+                    categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+                    labels: { style: { fontSize: '11px' } }
+                },
+                yaxis: {
+                    labels: {
+                        formatter: function(val) {
+                            return 'KSh ' + (val >= 1000 ? (val / 1000).toFixed(1) + 'k' : Math.round(val));
+                        }
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function(val) {
+                            return 'KSh ' + parseFloat(val).toLocaleString('en-KE', { minimumFractionDigits: 2 });
+                        }
+                    }
+                },
+                grid: { strokeDashArray: 4 }
+            }).render();
+        }
+    }
+
+    // Run after DOM + scripts are ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderAdminCharts);
+    } else {
+        // DOM already ready — wait a tick for ApexCharts to initialise
+        setTimeout(renderAdminCharts, 50);
+    }
+})();
+</script>
+
+</body>
+</html>

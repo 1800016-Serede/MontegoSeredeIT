@@ -17,27 +17,27 @@
                     <th class="hide-lg">#</th>
                 @endif
                 <th class="text-uppercase fs-10 fs-md-12 fw-700 text-secondary">
-                    {{ Icon }}</th>
-                <th class="hide-xs text-uppercase fs-10 fs-md-12 fw-700 text-secondary ml-1 ml-lg-0">{{ "Name" }}
+                    Icon</th>
+                <th class="hide-xs text-uppercase fs-10 fs-md-12 fw-700 text-secondary ml-1 ml-lg-0">"Name"
                 </th>
                 <th class="hide-md text-uppercase fs-12 fw-700 text-secondary">
-                    {{ Parent Category }}</th>
+                    Parent Category</th>
                 <th class="hide-lg text-uppercase fs-12 fw-700 text-secondary">
-                    {{ Order Level }}</th>
+                    Order Level</th>
                 <th class="hide-lg text-uppercase fs-12 fw-700 text-secondary">
-                    {{ Level }}</th>
+                    Level</th>
 
 
 
                 <th class="hide-md text-uppercase fs-12 fw-700 text-secondary">
-                    {{ Featured }}</th>
+                    Featured</th>
                 <th class="hide-md text-uppercase fs-12 fw-700 text-secondary">
-                    {{ Hot Category }}</th>
+                    Hot Category</th>
                 @if (get_setting('seller_commission_type') == 'category_based')
-                    <th class="hide-md text-uppercase fs-12 fw-700 text-secondary">{{ Commission }}</th>
+                    <th class="hide-md text-uppercase fs-12 fw-700 text-secondary">Commission</th>
                 @endif
                 <th class="text-right text-uppercase fs-10 fs-md-12 fw-700 text-secondary">
-                    {{ Options }}</th>
+                    Options</th>
             </tr>
         </thead>
         <tbody>
@@ -68,7 +68,7 @@
                         @if ($category->icon != null)
                             <span class="avatar avatar-square avatar-xs">
                                 <img src="{{ uploaded_asset($category->icon) }}"
-                                    alt="{{ icon }}">
+                                    alt="icon">
                             </span>
                         @else
                             —
@@ -81,7 +81,7 @@
                                 <span
                                     class="text-dark fs-6 fw-300">{{ $category->getTranslation('name') }}</span>
                                 @if ($category->digital == 1)
-                                    <span class="m-0 border border-secondary  bg-secondary text-white fs-12 py-1 px-10px rounded-pill">{{Digital}}</span>
+                                    <span class="m-0 border border-secondary  bg-secondary text-white fs-12 py-1 px-10px rounded-pill">Digital</span>
                                 @endif
                             </div>
                         </div>
@@ -151,7 +151,7 @@
                     <td class="text-right" data-label="Options">
                         <div class="d-flex align-items-center justify-content-end">
                             <button type="button" onclick="openRightcanvas({{ $category->id }})"
-                            class="text-nowrap d-block mr-2 text-decoration-none fs-6 fw-300 text-primary py-5px px-5px border border-gray-300 rounded-1 bg-gray-100 hov-bg-primary hov-text-white">{{ View More }}</button>
+                            class="text-nowrap d-block mr-2 text-decoration-none fs-6 fw-300 text-primary py-5px px-5px border border-gray-300 rounded-1 bg-gray-100 hov-bg-primary hov-text-white">View More</button>
 
                             <div class="dropdown float-right">
                                 <button
@@ -178,7 +178,7 @@
                                 <div class="dropdown-menu dropdown-menu-right dropdown-menu-xs">
                                     <div class="table-options">
                                         <!--Edit-->
-                                        @if(true) {{-- Permission: edit_product_category --}}
+                                        @if(true) -- Permission: edit_product_category --
                                             <a href="{{ route('categories.edit', ['id' => $category->id, 'lang' => env('DEFAULT_LANGUAGE')]) }}"
                                                 class="d-flex align-items-center px-20px py-10px hov-bg-light hov-text-primary">
                                                 <span>
@@ -192,14 +192,14 @@
                                                     </svg>
                                                 </span>
                                                 <span
-                                                    class="fs-6 text-secondary fw-semibold pl-10px">{{ Edit }}</span>
+                                                    class="fs-6 text-secondary fw-semibold pl-10px">Edit</span>
                                             </a>
                                         @endif
                                         <!--Delete-->
-                                        @if(true) {{-- Permission: delete_product_category --}}
+                                        @if(true) -- Permission: delete_product_category --
                                             <a  href="javascript:void(0)"
                                                 class="d-flex align-items-center px-20px py-10px hov-bg-light hov-text-primary" onclick="singleDelete({{$category->id}})"
-                                                title="{{ Delete }}">
+                                                title="Delete">
                                                 <span>
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="10.667"
                                                         height="12" viewBox="0 0 10.667 12">
@@ -210,12 +210,12 @@
                                                     </svg>
                                                 </span>
                                                 <span
-                                                    class="fs-6 text-danger fw-semibold pl-10px">{{ Delete }}</span>
+                                                    class="fs-6 text-danger fw-semibold pl-10px">Delete</span>
                                             </a>
                                         @endif
                                         <!--Change Logo-->
                                         {{--
-                                        @if(true) {{-- Permission: edit_product_category --}}
+                                        @if(true) -- Permission: edit_product_category --
                                             <a href="#"
                                                 class="d-flex align-items-center px-20px py-10px hov-bg-light hov-text-primary">
                                                 <span>
@@ -229,7 +229,7 @@
                                                     </svg>
                                                 </span>
                                                 <span
-                                                    class="fs-6 text-secondary fw-semibold pl-10px">{{ Change Logo }}</span>
+                                                    class="fs-6 text-secondary fw-semibold pl-10px">Change Logo</span>
                                             </a>
                                         @endif
                                         
@@ -248,7 +248,7 @@
                                                 </svg>
                                             </span>
                                             <span
-                                                class="fs-6 text-secondary fw-semibold pl-10px">{{ View Products }}</span>
+                                                class="fs-6 text-secondary fw-semibold pl-10px">View Products</span>
                                         </a>
                                     </div>
                                 </div>

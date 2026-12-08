@@ -398,3 +398,38 @@
     pointer-events: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Phones: put the booking widget directly under the headline. The copy, the
+   board and the widget live in different wrappers, so the wrappers are
+   flattened with display:contents and the pieces are re-ordered.
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .hero-content .col-md-12.mx-auto {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-content .mm-hero__inner {
+    display: contents;
+  }
+
+  .hero-content .mm-hero__copy {
+    order: 1;
+  }
+
+  .hero-content .search-tabs {
+    order: 2;
+    margin-top: 20px;
+  }
+
+  .hero-content .banner-form {
+    order: 3;
+  }
+
+  .hero-content .mm-board {
+    order: 4;
+    margin-top: 28px;
+  }
+}

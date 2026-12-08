@@ -5,7 +5,7 @@
     <div class="col-lg-10 mx-auto">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0 h6">{{ Edit Custom Label Information }}</h5>
+                <h5 class="mb-0 h6">Edit Custom Label Information</h5>
             </div>
             <div class="card-body">
                 <ul class="nav nav-tabs nav-fill language-bar mb-2">
@@ -26,7 +26,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group row">
-                                <label class="col-xxl-3 col-from-label fs-13">{{ Text }}</label>
+                                <label class="col-xxl-3 col-from-label fs-13">Text</label>
                                 <div class="col-xxl-9">
                                     <input type="text" class="form-control" name="text"
                                         value="{{ $custom_label->getTranslation('text', $lang) }}" required>
@@ -34,7 +34,7 @@
                             </div>
 
                             <div class="form-group row">
-                                <label class="col-md-3 col-from-label">{{ Background Color }}</label>
+                                <label class="col-md-3 col-from-label">Background Color</label>
                                 <div class="col-md-9">
                                     <div class="input-group">
                                         <input type="text" class="form-control aiz-color-input"
@@ -49,13 +49,13 @@
                             </div>
 
                             <div class="form-group row">
-                                <label class="col-xxl-3 col-from-label fs-13">{{ Select Text Color }}</label>
+                                <label class="col-xxl-3 col-from-label fs-13">Select Text Color</label>
                                 <div class="col-xxl-9 d-flex align-items-center">
                                     <label class="aiz-megabox d-block bg-white mb-0 mr-4" style="flex: 1; min-width: 120px;">
                                         <input type="radio" name="text_color" value="white" @checked($custom_label->text_color == 'white')>
                                         <span class="d-flex align-items-center aiz-megabox-elem rounded-0" style="padding: 0.75rem 1.2rem;">
                                             <span class="aiz-rounded-check flex-shrink-0 mt-1"></span>
-                                            <span class="flex-grow-1 pl-3 fw-600">{{ Light }}</span>
+                                            <span class="flex-grow-1 pl-3 fw-600">Light</span>
                                         </span>
                                     </label>
 
@@ -63,17 +63,17 @@
                                         <input type="radio" name="text_color" value="dark" @checked($custom_label->text_color == 'dark')>
                                         <span class="d-flex align-items-center aiz-megabox-elem rounded-0" style="padding: 0.75rem 1.2rem;">
                                             <span class="aiz-rounded-check flex-shrink-0 mt-1"></span>
-                                            <span class="flex-grow-1 pl-3 fw-600">{{ Dark }}</span>
+                                            <span class="flex-grow-1 pl-3 fw-600">Dark</span>
                                         </span>
                                     </label>
                                 </div>
                             </div>
 
                             <div class="form-group row">
-                                <label class="col-sm-3 col-from-label">{{ Products }}</label>
+                                <label class="col-sm-3 col-from-label">Products</label>
                                 <div class="col-sm-9">
                                     <select name="products[]" id="products" class="form-control aiz-selectpicker"
-                                        multiple data-placeholder="{{ Choose Products }}"
+                                        multiple data-placeholder="Choose Products"
                                         data-live-search="true" data-selected-text-format="count">
                                         @foreach($products as $product)
                                             <option value="{{ $product->id }}"
@@ -91,7 +91,7 @@
                     </div>
 
                     <div class="col-12 text-right">
-                        <button type="submit" class="btn btn-primary">{{ Update }}</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
                     </div>
                 </form>
             </div>

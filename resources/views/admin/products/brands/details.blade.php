@@ -17,25 +17,25 @@
     {{-- <p id="offcanvasContent" class="text-muted"></p> --}}
 
     <div class="pt-15px pb-3 border-bottom-dashed">
-        <h6 class="m-0 fs-6 fw-700 text-dark pb-10px">{{Brand Logo}}</h6>
+        <h6 class="m-0 fs-6 fw-700 text-dark pb-10px">Brand Logo</h6>
         <div
             class="brand-logo-container w-120px h-80px overflow-hidden border border-light bg-light rounded-2 d-flex align-items-center justify-content-center">
             <img src="{{ uploaded_asset($brand->logo) }}" class="img-fluid img-fit" alt="Logo">
         </div>
     </div>
     <div class="border-bottom-dashed  pt-15px pb-3">
-        <p class="m-0 fs-6 fw-700 text-dark">{{Products of this Brand}} <span>{{$brand->products_count}}</span>
+        <p class="m-0 fs-6 fw-700 text-dark">Products of this Brand <span>{{$brand->products_count}}</span>
         @if($brand->products_count > 0)
         <span>
             <a type="button" href="{{ route('products.all', ['brand_id' => $brand->id,'brand_name' => $brand->name]) }}"
-                class="fs-12 fw-700 text-primary py-1 px-10px pb-0 rounded-pill border border-gray-300 bg-gray-100 ml-2 hov-bg-primary hov-text-white text-nowrap">{{ View Products}}</a>
+                class="fs-12 fw-700 text-primary py-1 px-10px pb-0 rounded-pill border border-gray-300 bg-gray-100 ml-2 hov-bg-primary hov-text-white text-nowrap">View Products</a>
         </span>
         @endif
     </p>
     </div>
 
     <div class="pt-15px pb-20px">
-        <p class="m-0 fs-6 fw-700 text-dark">{{Categories with this brand's products}} <span>({{ $brand->products->pluck('categories')->flatten()->unique('id')->count() }})</span></p>
+        <p class="m-0 fs-6 fw-700 text-dark">Categories with this brand's products <span>({{ $brand->products->pluck('categories')->flatten()->unique('id')->count() }})</span></p>
     </div>
     <div class="border-left border-gray-300 pl-15px brand-categories">
         @foreach ($brand->products->pluck('categories')->flatten()->unique('id') as $category)

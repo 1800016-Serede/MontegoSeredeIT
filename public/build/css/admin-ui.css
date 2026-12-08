@@ -1,0 +1,510 @@
+/* ==========================================================================
+   Admin console shell
+   Scoped to body.mm-admin so the public site is untouched.
+   ========================================================================== */
+
+:root {
+  --mm-rail-w: 264px;
+  --mm-top-h: 64px;
+  --mm-rail-bg: #0b1220;
+  --mm-rail-bg-2: #121c2f;
+  --mm-rail-ink: #cbd5e1;
+  --mm-rail-dim: #7c8aa3;
+  --mm-accent: #e8442d;
+  --mm-accent-soft: rgba(232, 68, 45, 0.14);
+  --mm-page: #f4f6fb;
+  --mm-card: #ffffff;
+  --mm-line: #e5e9f2;
+  --mm-ink: #101828;
+  --mm-muted: #667085;
+}
+
+body.mm-admin {
+  background: var(--mm-page);
+  color: var(--mm-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- rail ---------- */
+
+.mm-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--mm-rail-w);
+  background: linear-gradient(180deg, var(--mm-rail-bg) 0%, var(--mm-rail-bg-2) 100%);
+  color: var(--mm-rail-ink);
+  display: flex;
+  flex-direction: column;
+  z-index: 1045;
+  transition: transform 0.24s ease;
+}
+
+.mm-rail__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mm-rail__mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mm-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  flex: 0 0 34px;
+}
+
+.mm-rail__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.mm-rail__role {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mm-rail-dim);
+}
+
+.mm-rail__filter {
+  padding: 14px 16px 8px;
+}
+
+.mm-rail__filter input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.mm-rail__filter input::placeholder {
+  color: var(--mm-rail-dim);
+}
+
+.mm-rail__filter input:focus {
+  outline: none;
+  border-color: rgba(232, 68, 45, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mm-rail__scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 10px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.mm-rail__scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.mm-rail__scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+}
+
+.mm-nav__group {
+  margin-top: 14px;
+}
+
+.mm-nav__label {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mm-rail-dim);
+  padding: 0 10px 8px;
+}
+
+.mm-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--mm-rail-ink);
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  position: relative;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mm-nav__item i {
+  font-size: 16px;
+  color: var(--mm-rail-dim);
+  transition: color 0.16s ease;
+  flex: 0 0 18px;
+}
+
+.mm-nav__item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.mm-nav__item:hover i {
+  color: #fff;
+}
+
+.mm-nav__item.is-active {
+  background: var(--mm-accent-soft);
+  color: #fff;
+  font-weight: 600;
+}
+
+.mm-nav__item.is-active i {
+  color: var(--mm-accent);
+}
+
+.mm-nav__item.is-active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mm-accent);
+}
+
+.mm-rail__foot {
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: var(--mm-rail-dim);
+}
+
+.mm-rail__foot a {
+  color: var(--mm-rail-ink);
+  text-decoration: none;
+}
+
+.mm-rail__foot a:hover {
+  color: #fff;
+}
+
+/* ---------- main column ---------- */
+
+.mm-admin .mm-shell {
+  margin-left: var(--mm-rail-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: var(--mm-top-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--mm-line);
+}
+
+.mm-topbar__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--mm-line);
+  background: #fff;
+  color: var(--mm-ink);
+  font-size: 18px;
+}
+
+.mm-topbar__title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.mm-topbar__title strong {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-topbar__crumb {
+  font-size: 11.5px;
+  color: var(--mm-muted);
+  text-transform: capitalize;
+}
+
+.mm-topbar__spacer {
+  flex: 1;
+}
+
+.mm-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mm-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--mm-line);
+  background: #fff;
+  color: var(--mm-ink);
+  font-size: 17px;
+  text-decoration: none;
+  position: relative;
+}
+
+.mm-icon-btn:hover {
+  background: #f7f8fc;
+  color: var(--mm-accent);
+}
+
+.mm-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--mm-line);
+  background: #fff;
+  text-decoration: none;
+  color: var(--mm-ink);
+}
+
+.mm-profile:hover {
+  background: #f7f8fc;
+}
+
+.mm-profile__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mm-rail-bg);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mm-profile__name {
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-profile__role {
+  font-size: 11px;
+  color: var(--mm-muted);
+}
+
+.mm-admin .mm-main {
+  flex: 1;
+  padding: 24px;
+}
+
+.mm-admin .mm-main > .content {
+  padding: 0;
+}
+
+/* The settings column is replaced by the rail; let the content use the width. */
+.mm-admin .theiaStickySidebar {
+  display: none;
+}
+
+.mm-admin .content > .container > .row > .col-xl-9,
+.mm-admin .content > .container > .row > .col-lg-8 {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+.mm-admin .content > .container,
+.mm-admin .content > .container-fluid {
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ---------- surfaces ---------- */
+
+.mm-admin .card {
+  border: 1px solid var(--mm-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  background: var(--mm-card);
+}
+
+.mm-admin .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--mm-line);
+  padding: 16px 20px;
+}
+
+.mm-admin .card-body {
+  padding: 20px;
+}
+
+.mm-admin h1,
+.mm-admin h2,
+.mm-admin h3,
+.mm-admin h4,
+.mm-admin h5,
+.mm-admin h6 {
+  color: var(--mm-ink);
+  letter-spacing: -0.01em;
+}
+
+.mm-admin .table {
+  margin-bottom: 0;
+}
+
+.mm-admin .table > :not(caption) > * > * {
+  padding: 12px 16px;
+  border-bottom-color: var(--mm-line);
+}
+
+.mm-admin .table thead th {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mm-muted);
+  font-weight: 600;
+  background: #fafbfe;
+}
+
+.mm-admin .btn {
+  border-radius: 9px;
+  font-weight: 500;
+}
+
+.mm-admin .btn-primary {
+  background: var(--mm-accent);
+  border-color: var(--mm-accent);
+}
+
+.mm-admin .btn-primary:hover {
+  background: #cf3a25;
+  border-color: #cf3a25;
+}
+
+.mm-admin .form-control,
+.mm-admin .form-select {
+  border-radius: 9px;
+  border-color: var(--mm-line);
+  padding: 9px 12px;
+}
+
+.mm-admin .form-control:focus,
+.mm-admin .form-select:focus {
+  border-color: rgba(232, 68, 45, 0.5);
+  box-shadow: 0 0 0 3px rgba(232, 68, 45, 0.12);
+}
+
+/* Dashboard stat cards keep their centred layout but get a calmer surface. */
+.mm-admin .card .avatar.rounded-circle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- backdrop for the mobile drawer ---------- */
+
+.mm-rail-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 18, 32, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 1040;
+}
+
+body.mm-admin.is-nav-open .mm-rail-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1199.98px) {
+  .mm-admin .mm-main {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .mm-rail {
+    transform: translateX(-100%);
+    box-shadow: 0 20px 60px rgba(11, 18, 32, 0.4);
+  }
+
+  body.mm-admin.is-nav-open .mm-rail {
+    transform: translateX(0);
+  }
+
+  .mm-admin .mm-shell {
+    margin-left: 0;
+  }
+
+  .mm-topbar__toggle {
+    display: inline-flex;
+  }
+
+  .mm-topbar {
+    padding: 0 16px;
+  }
+
+  .mm-admin .mm-main {
+    padding: 16px;
+  }
+
+  .mm-profile__name,
+  .mm-profile__role {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .mm-topbar__crumb {
+    display: none;
+  }
+
+  .mm-admin .mm-main {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-rail,
+  .mm-rail-backdrop {
+    transition: none;
+  }
+}

@@ -20,7 +20,7 @@
         <!--Logo-->
          @if ($category->icon != null)
         <div>
-            <h6 class="m-0 fs-6 fw-700 text-dark pb-10px">{{Logo}}</h6>
+            <h6 class="m-0 fs-6 fw-700 text-dark pb-10px">Logo</h6>
             <div
                 class="brand-logo-container w-auto h-40px overflow-hidden border border-gray-300 rounded-2 d-flex align-items-center justify-content-center">
                 <img src="{{ uploaded_asset($category->icon) }}" class="img-fluid w-20px h-20px"
@@ -30,7 +30,7 @@
         @endif
         <!--Banner - Cover page -->
         <div class="pt-20px">
-            <h6 class="m-0 fs-6 fw-700 text-dark pb-10px">{{Banner - Cover Image}}</h6>
+            <h6 class="m-0 fs-6 fw-700 text-dark pb-10px">Banner - Cover Image</h6>
             <div class="d-flex">
                 <div
                     class="w-120px h-120px overflow-hidden border border-gray-300 rounded-2 d-flex align-items-center justify-content-center">
@@ -47,17 +47,17 @@
         </div>
     </div>
     <div class="border-bottom-dashed  pt-15px pb-3">
-        <p class="m-0 fs-6 fw-700 text-dark pb-2">{{Products in the Category}}</p>
+        <p class="m-0 fs-6 fw-700 text-dark pb-2">Products in the Category</p>
         <span class="fs-6 fw-normal text-dark">{{ $category->product_categories_count }} </span>
         @if($category->product_categories_count>0)
         <span>
             <a type="button" href="{{ route('products.all', ['category_id' => $category->id,'category_name' => $category->name]) }}"
-                class="fs-12 fw-700 text-primary py-1 px-10px pb-0 rounded-pill border border-gray-300 bg-gray-100 ml-2 hov-bg-primary hov-text-white text-nowrap">{{ View Products}}</a>
+                class="fs-12 fw-700 text-primary py-1 px-10px pb-0 rounded-pill border border-gray-300 bg-gray-100 ml-2 hov-bg-primary hov-text-white text-nowrap">View Products</a>
         </span>
         @endif
     </div>
     <div class="border-bottom-dashed  pt-15px pb-3">
-        <p class="m-0 fs-6 fw-700 text-dark pb-2">{{Parent Category}}</p>
+        <p class="m-0 fs-6 fw-700 text-dark pb-2">Parent Category</p>
         @php
             $parent = \App\Models\Category::where(
                 'id',
@@ -67,11 +67,11 @@
         <span class="fs-6 fw-normal text-dark">{{ $parent != null ? $parent->getTranslation('name') : '—' }}</span>
     </div>
     <div class="border-bottom-dashed  pt-15px pb-3">
-        <p class="m-0 fs-6 fw-700 text-dark pb-2">{{Order Level}}</p>
+        <p class="m-0 fs-6 fw-700 text-dark pb-2">Order Level</p>
         <span class="fs-6 fw-normal text-dark">{{ $category->order_level }}</span>
     </div>
     <div class="border-bottom-dashed  pt-15px pb-3">
-        <p class="m-0 fs-6 fw-700 text-dark pb-2">{{Level}}</p>
+        <p class="m-0 fs-6 fw-700 text-dark pb-2">Level</p>
         <span class="fs-6 fw-normal text-dark">{{ $category->level }}</span>
     </div>
     @if (get_setting('seller_commission_type') == 'category_based')
@@ -82,7 +82,7 @@
     @endif
 
     <div class="pt-15px pb-3">
-        <p class="m-0 fs-6 fw-700 text-dark pb-10px">{{Category Based Discount}}</p>
+        <p class="m-0 fs-6 fw-700 text-dark pb-10px">Category Based Discount</p>
         @php
         $end_date   = $category->discount_end_date ? date('d-m-Y H:i:s', $category->discount_end_date) : null;
         @endphp
@@ -91,7 +91,7 @@
         <span class="fs-6 fw-normal text-dark">{{ $category->discount }}%</span>
         @else
         <button type="button"
-            class="border border-gray-400 rounded-4 fs-6 fw-semibold text-primary bg-gray-100 py-10px px-30px hov-bg-primary hov-text-white">{{Not Applied}}</button>
+            class="border border-gray-400 rounded-4 fs-6 fw-semibold text-primary bg-gray-100 py-10px px-30px hov-bg-primary hov-text-white">Not Applied</button>
         @endif
     </div>
 </div>

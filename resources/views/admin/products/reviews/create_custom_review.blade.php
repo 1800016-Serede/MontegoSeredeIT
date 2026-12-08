@@ -12,36 +12,36 @@
                 	@csrf
                     
                     <div class="form-group">
-                        <label for="custom_reviewer_name">{{ Custom Reviewer Name}} <span class="text-danger">*</span></label>
+                        <label for="custom_reviewer_name">Custom Reviewer Name <span class="text-danger">*</span></label>
                         <input type="text" name="custom_reviewer_name" class="form-control" id="custom_reviewer_name" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="custom_reviewer_image">{{ Custom Reviewer Image}}</label>
+                        <label for="custom_reviewer_image">Custom Reviewer Image</label>
                         <div class="">
                             <div class="input-group" data-toggle="aizuploader" data-type="image">
                                 <div class="input-group-prepend">
-                                    <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                    <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                                 </div>
-                                <div class="form-control file-amount">{{ Choose File }}</div>
+                                <div class="form-control file-amount">Choose File</div>
                                 <input type="hidden" name="custom_reviewer_image" class="selected-files" id="custom_reviewer_image">
                             </div>
                             <div class="file-preview box sm">
                             </div>
                         </div>
-                        <small class="text-muted">{{If you do not use custom reviewer's image it will show default user image.}}</small>
+                        <small class="text-muted">If you do not use custom reviewer's image it will show default user image.</small>
                     </div>
 
                     <div class="form-group">
-                        <label for="product">{{ Category}}</label>
+                        <label for="product">Category</label>
                         @if($product != null)
                             <input type="text" value="{{ $product->main_category->getTranslation('name') }}" class="form-control" readonly>                        
                         @else
                             <select class="form-control aiz-selectpicker" 
                                 data-live-search="true" 
-                                data-placeholder="{{ Select Category }}" 
+                                data-placeholder="Select Category" 
                                 name="category_id">
-                                    <option value="">{{ Select Category }}</option>
+                                    <option value="">Select Category</option>
                                     @foreach ($categories as $p_category)
                                         <option value="{{ $p_category->id }}">{{ $p_category->getTranslation('name') }}</option>
                                         @foreach ($p_category->childrenCategories as $childCategory)
@@ -53,23 +53,23 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="product">{{ Product}} <span class="text-danger">*</span></label>
+                        <label for="product">Product <span class="text-danger">*</span></label>
                         <select name="product_id" 
                                 id="product_selection" 
                                 class="form-control aiz-selectpicker"  
-                                data-placeholder="{{ Choose Product }}" 
+                                data-placeholder="Choose Product" 
                                 data-live-search="true"
                                 disabled
                                 required>
                             @if($product == null)
-                                <option value="">{{Please Select Category First }}</option>
+                                <option value="">Please Select Category First</option>
                             @else
                                 <option value="{{ $product->id }}"
                                     data-content="<img src='{{ uploaded_asset($product->thumbnail_img)}}' class='img-fit size-40px'><span class='fw-600'> {{ $product->getTranslation('name') }} </span>">
                                 </option>
                             @endif
                         </select>
-                        <small class="text-muted">{{Select Product for Custom Review}}</small>
+                        <small class="text-muted">Select Product for Custom Review</small>
                     </div>
                     @if($product != null)
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -77,7 +77,7 @@
 
                     <!-- Rating -->
                     <div class="form-group">
-                        <label class="">{{ Rating}} <span class="text-danger">*</span></label>
+                        <label class="">Rating <span class="text-danger">*</span></label>
                         <div class="rating rating-input">
                             <label>
                                 <input type="radio" name="rating" value="1" required>
@@ -104,47 +104,47 @@
                     
                     <!-- Date -->
                     <div class="form-group">
-                        <label>{{ Date}} <span class="text-danger">*</span></label>
+                        <label>Date <span class="text-danger">*</span></label>
                         <div class="w-100">
                             <div class="d-flex mb-4">
                                 <div class="radio mar-btm mr-5 d-flex align-items-center">
                                     <input id="system_date" type="radio" name="review_date_type" value="system_date" onchange="reviewDateType()" checked >
-                                    <label for="system_date" class="mb-0 ml-2">{{System Date}}</label>
+                                    <label for="system_date" class="mb-0 ml-2">System Date</label>
                                 </div>
                                 <div class="radio mar-btm mr-3 d-flex align-items-center">
                                     <input id="custom_date" type="radio" name="review_date_type" value="custom" onchange="reviewDateType()">
-                                    <label for="custom_date" class="mb-0 ml-2">{{Select}}</label>
+                                    <label for="custom_date" class="mb-0 ml-2">Select</label>
                                 </div>
                             </div>
                         </div>
                         <div class="date-selection-div d-none">
-                            <input type="text" class="form-control aiz-date-range" name="custom_date" placeholder="{{ Select Date }}" data-single="true" data-time-picker="true" data-format="Y-MM-DD HH:mm:ss" data-show-dropdown="true" autocomplete="off">
+                            <input type="text" class="form-control aiz-date-range" name="custom_date" placeholder="Select Date" data-single="true" data-time-picker="true" data-format="Y-MM-DD HH:mm:ss" data-show-dropdown="true" autocomplete="off">
                         </div>
                     </div>
 
                     <!-- Comment -->
                     <div class="form-group">
-                        <label for="comment">{{ Comment}} <span class="text-danger">*</span></label>
-                        <textarea class="form-control" rows="4" name="comment" id="comment" placeholder="{{ Your review}}" required></textarea>
+                        <label for="comment">Comment <span class="text-danger">*</span></label>
+                        <textarea class="form-control" rows="4" name="comment" id="comment" placeholder="Your review" required></textarea>
                     </div>
                     <!-- Review Images -->
                     <div class="form-group">
-                        <label class="" for="photos">{{Review Images}}</label>
+                        <label class="" for="photos">Review Images</label>
                         <div class="">
                             <div class="input-group" data-toggle="aizuploader" data-type="image" data-multiple="true">
                                 <div class="input-group-prepend">
-                                    <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                    <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                                 </div>
-                                <div class="form-control file-amount">{{ Choose File }}</div>
+                                <div class="form-control file-amount">Choose File</div>
                                 <input type="hidden" name="photos[]" class="selected-files">
                             </div>
                             <div class="file-preview box sm">
                             </div>
-                            <small class="text-muted">{{These images are visible in product review page gallery. Upload square images}}</small>
+                            <small class="text-muted">These images are visible in product review page gallery. Upload square images</small>
                         </div>
                     </div>
                     <div class="form-group mb-0 text-right">
-                        <button type="submit" class="btn btn-primary">{{Save}}</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
             </div>

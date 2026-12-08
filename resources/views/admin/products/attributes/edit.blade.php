@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="mb-4 text-left mt-2 mb-3">
-        <h5 class="mb-0 h6">{{ Attribute Information }}</h5>
+        <h5 class="mb-0 h6">Attribute Information</h5>
     </div>
 
     <div class="col-lg-8 mx-auto">
@@ -26,20 +26,20 @@
                     @csrf
                     <div class="form-group mb-3">
                         <label class="col-from-label" for="name">{{ "Name" }} <i
-                                class="fa fa-language text-danger" title="{{ Translatable }}"></i></label>
+                                class="fa fa-language text-danger" title="Translatable"></i></label>
                         <input type="text" placeholder="{{ "Name" }}" id="name" name="name"
                             class="form-control" required value="{{ $attribute->getTranslation('name', $lang) }}">
                     </div>
                     <div id="attribute-wrapper">
                         <div class="form-group mb-3">
-                            <label>{{ Attribute Values }}</label>
+                            <label>Attribute Values</label>
                                 @forelse ($attribute->attribute_values as $value)
                                     <div class="row gutters-5 align-items-center mb-2">
                                         <div class="col">
                                             <div class="form-group">
                                                 <input type="hidden" name="attribute_value_ids[]" value="{{ $value->id }}">
                                                 <input type="text" class="form-control" name="attribute_values[]" maxlength="60"
-                                                    value="{{ $value->value }}" placeholder="{{ Enter Attribute Value }}">
+                                                    value="{{ $value->value }}" placeholder="Enter Attribute Value">
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -55,7 +55,7 @@
                                             <div class="form-group">
                                                 <input type="hidden" name="attribute_value_ids[]" value="">
                                                 <input type="text" class="form-control"
-                                                    placeholder="{{ Enter Attribute Value }}" name="attribute_values[]" maxlength="60" value="">
+                                                    placeholder="Enter Attribute Value" name="attribute_values[]" maxlength="60" value="">
                                             </div>
                                         </div>
                                         <div class="col-auto">
@@ -80,7 +80,7 @@
 
                     
                     <div class="form-group mb-0 text-right">
-                        <button type="submit" class="btn btn-primary">{{ Save }}</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
             </div>

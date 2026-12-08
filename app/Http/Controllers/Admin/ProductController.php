@@ -23,7 +23,47 @@ class ProductController extends Controller
         $source        = 'all';
         $brand_id      = $request->brand_id ?? null;
         $category_id   = $request->category_id ?? null;
-        return view('admin.products.products.index', compact('product_types', 'seller_type', 'source', 'brand_id', 'category_id'));
+
+        // The list used to be loaded through an AJAX partial that referenced
+        // routes which do not exist in this application, so the table stayed
+        // empty. Query it here and render it with the page.
+        $query = Product::query();
+
+        if ($search = trim((string) $request->get('search'))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('sku', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->filled('brand_id')) {
+            $query->where('brand_id', $request->get('brand_id'));
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->get('category_id'));
+        }
+
+        switch ($request->get('status')) {
+            case 'published':
+                $query->where('published', 1);
+                break;
+            case 'draft':
+                $query->where(function ($q) { $q->where('published', 0)->orWhereNull('published'); });
+                break;
+            case 'featured':
+                $query->where('is_featured', 1);
+                break;
+            case 'digital':
+                $query->where('digital', 1);
+                break;
+        }
+
+        $products = $query->latest('id')->paginate(20)->withQueryString();
+
+        return view('admin.products.products.index', compact(
+            'product_types', 'seller_type', 'source', 'brand_id', 'category_id', 'products'
+        ));
     }
 
     public function filter(Request $request)

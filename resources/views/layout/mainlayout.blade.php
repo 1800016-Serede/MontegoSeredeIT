@@ -19,11 +19,17 @@
         window.currentLocale = "{{ $currentLocale ?? 'en' }}";
     </script>
 
+@php
+    $__isAdminPage = request()->is('admin/*') || request()->routeIs('admin*') || (isset($page) && str_starts_with($page, 'admin'));
+@endphp
 @include('layout.partials.head-css')
+@if($__isAdminPage)
+<link rel="stylesheet" href="{{ URL::asset('build/css/admin-ui.css') }}">
+@endif
 </head>
 
 @if(!Route::is(['login','register','forgot-password','change-password','error-404','error-500','under-maintenance','coming-soon']))
-<body>
+<body @class(['mm-admin' => $__isAdminPage])>
 @endif
 
 @if(Route::is(['index','index-2','index-3','index-4','index-5','index-6', 'index-7']))
@@ -56,7 +62,7 @@
 @endif  
 
 @php
-    $isAdminPage = request()->is('admin/*') || request()->routeIs('admin*') || (isset($page) && str_starts_with($page, 'admin'));
+    $isAdminPage = $__isAdminPage;
     $isAgentPage = request()->is('agent/*') || request()->routeIs('agent.*') || (isset($page) && str_starts_with($page, 'agent'));
     $isDashboardPage = $isAdminPage || $isAgentPage;
     $excludeHeaderFooter = Route::is(['login','register','forgot-password','change-password','error-404','error-500','under-maintenance','coming-soon']) || $isDashboardPage;
@@ -72,6 +78,10 @@
 @include('agent-header')
 @endif
 @yield('content')
+@if($isAdminPage)
+    </div>{{-- /.mm-main --}}
+</div>{{-- /.mm-shell --}}
+@endif
 @if(!$excludeHeaderFooter)
 @include('layout.partials.footer')
 @endif
@@ -101,6 +111,10 @@
 @endif
 
 @include('layout.partials.vendor-scripts')
+
+@if($isAdminPage)
+<script src="{{ URL::asset('build/js/admin-ui.js') }}"></script>
+@endif
 
 @stack('scripts')
 

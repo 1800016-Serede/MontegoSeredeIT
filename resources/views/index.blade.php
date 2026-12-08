@@ -364,71 +364,75 @@ use App\Models\Setting;
                                                     </div>
                                                 </div>
                                                 <div class="multi-trip">
-                                                    <div class="d-lg-flex">
-                                                        <div class="d-flex  form-info">
-                                                            <div class="form-item dropdown">
-                                                                <div data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" role="menu">
-                                                                    <label class="form-label fs-14 text-default mb-1">From</label>
-                                                                    <input type="text" class="form-control" name="multi_origin_display" placeholder="Select Origin" readonly>
-                                                                    <p class="fs-12 mb-0 multi-origin-airport">Airport</p>
-                                                                    <input type="hidden" name="multi_origin" class="multi-origin-value">
-                                                                </div>
-                                                                <div class="dropdown-menu dropdown-md p-0">
-                                                                    <div class="input-search p-3 border-bottom">
-                                                                        <div class="input-group">
-                                                                            <input type="text" class="form-control multi-origin-search" placeholder="Search Location">
-                                                                            <span class="input-group-text px-2 border-start-0"><i class="isax isax-search-normal"></i></span>
+                                                    <div class="multi-legs">
+                                                        @for ($leg = 1; $leg <= 2; $leg++)
+                                                        <div class="multi-leg" data-leg="{{ $leg }}">
+                                                            <h6 class="leg-title fs-14 mb-1">Flight {{ $leg }}</h6>
+                                                            <div class="d-lg-flex">
+                                                                <div class="d-flex  form-info">
+                                                                    <div class="form-item dropdown">
+                                                                        <div data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" role="menu">
+                                                                            <label class="form-label fs-14 text-default mb-1">From</label>
+                                                                            <input type="text" class="form-control" name="multi_origin_display[]" placeholder="Select Origin" readonly>
+                                                                            <p class="fs-12 mb-0 multi-origin-airport">Airport</p>
+                                                                            <input type="hidden" name="multi_origin[]" class="multi-origin-value">
+                                                                        </div>
+                                                                        <div class="dropdown-menu dropdown-md p-0">
+                                                                            <div class="input-search p-3 border-bottom">
+                                                                                <div class="input-group">
+                                                                                    <input type="text" class="form-control multi-origin-search" placeholder="Search Location">
+                                                                                    <span class="input-group-text px-2 border-start-0"><i class="isax isax-search-normal"></i></span>
+                                                                                </div>
+                                                                            </div>
+                                                                            <ul class="multi-origin-list">
+                                                                                @foreach($popularAirports as $airport)
+                                                                                <li class="border-bottom">
+                                                                                    <a class="dropdown-item airport-option" href="#" data-iata="{{ $airport->iata }}" data-city="{{ $airport->city }}" data-country="{{ $airport->country }}">
+                                                                                        <h6 class="fs-16 fw-medium">{{ $airport->city }} ({{ $airport->iata }})</h6>
+                                                                                        <p>{{ $airport->name ?? $airport->country }}</p>
+                                                                                    </a>
+                                                                                </li>
+                                                                                @endforeach
+                                                                            </ul>
                                                                         </div>
                                                                     </div>
-                                                                    <ul class="multi-origin-list">
-                                                                        @foreach($popularAirports as $airport)
-                                                                        <li class="border-bottom">
-                                                                            <a class="dropdown-item airport-option" href="#" data-iata="{{ $airport->iata }}" data-city="{{ $airport->city }}" data-country="{{ $airport->country }}">
-                                                                                <h6 class="fs-16 fw-medium">{{ $airport->city }} ({{ $airport->iata }})</h6>
-                                                                                <p>{{ $airport->name ?? $airport->country }}</p>
-                                                                            </a>
-                                                                        </li>
-                                                                        @endforeach
-                                                                    </ul>
-                                                                </div>
-                                                            </div>
-                                                            <div class="form-item dropdown ps-2 ps-sm-3">
-                                                                <div data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" role="menu">
-                                                                    <label class="form-label fs-14 text-default mb-1">To</label>
-                                                                    <input type="text" class="form-control" name="multi_destination_display" placeholder="Select Destination" readonly>
-                                                                    <p class="fs-12 mb-0 multi-destination-airport">Airport</p>
-                                                                    <span class="way-icon badge badge-primary rounded-pill translate-middle">
-                                                                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                                                                    </span>
-                                                                    <input type="hidden" name="multi_destination" class="multi-destination-value">
-                                                                </div>
-                                                                <div class="dropdown-menu dropdown-md p-0">
-                                                                    <div class="input-search p-3 border-bottom">
-                                                                        <div class="input-group">
-                                                                            <input type="text" class="form-control multi-destination-search" placeholder="Search Location">
-                                                                            <span class="input-group-text px-2 border-start-0"><i class="isax isax-search-normal"></i></span>
+                                                                    <div class="form-item dropdown ps-2 ps-sm-3">
+                                                                        <div data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" role="menu">
+                                                                            <label class="form-label fs-14 text-default mb-1">To</label>
+                                                                            <input type="text" class="form-control" name="multi_destination_display[]" placeholder="Select Destination" readonly>
+                                                                            <p class="fs-12 mb-0 multi-destination-airport">Airport</p>
+                                                                            <input type="hidden" name="multi_destination[]" class="multi-destination-value">
+                                                                        </div>
+                                                                        <div class="dropdown-menu dropdown-md p-0">
+                                                                            <div class="input-search p-3 border-bottom">
+                                                                                <div class="input-group">
+                                                                                    <input type="text" class="form-control multi-destination-search" placeholder="Search Location">
+                                                                                    <span class="input-group-text px-2 border-start-0"><i class="isax isax-search-normal"></i></span>
+                                                                                </div>
+                                                                            </div>
+                                                                            <ul class="multi-destination-list">
+                                                                                @foreach($popularAirports as $airport)
+                                                                                <li class="border-bottom">
+                                                                                    <a class="dropdown-item airport-option" href="#" data-iata="{{ $airport->iata }}" data-city="{{ $airport->city }}" data-country="{{ $airport->country }}">
+                                                                                        <h6 class="fs-16 fw-medium">{{ $airport->city }} ({{ $airport->iata }})</h6>
+                                                                                        <p>{{ $airport->name ?? $airport->country }}</p>
+                                                                                    </a>
+                                                                                </li>
+                                                                                @endforeach
+                                                                            </ul>
                                                                         </div>
                                                                     </div>
-                                                                    <ul class="multi-destination-list">
-                                                                        @foreach($popularAirports as $airport)
-                                                                        <li class="border-bottom">
-                                                                            <a class="dropdown-item airport-option" href="#" data-iata="{{ $airport->iata }}" data-city="{{ $airport->city }}" data-country="{{ $airport->country }}">
-                                                                                <h6 class="fs-16 fw-medium">{{ $airport->city }} ({{ $airport->iata }})</h6>
-                                                                                <p>{{ $airport->name ?? $airport->country }}</p>
-                                                                            </a>
-                                                                        </li>
-                                                                        @endforeach
-                                                                    </ul>
+                                                                    <div class="form-item">
+                                                                        <label class="form-label fs-14 text-default mb-1">Departure</label>
+                                                                        <input type="text" class="form-control datetimepicker multi-departure-date" placeholder="Select Date" name="multi_departure_date[]">
+                                                                        <p class="fs-12 mb-0 multi-departure-day">Select date</p>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                            <div class="form-item">
-                                                                <label class="form-label fs-14 text-default mb-1">Departure</label>
-                                                                <input type="text" class="form-control datetimepicker multi-departure-date" placeholder="Select Date" name="multi_departure_date">
-                                                                <p class="fs-12 mb-0 multi-departure-day">Select date</p>
                                                             </div>
                                                         </div>
-                                                        <button type="submit" class="btn btn-primary search-btn rounded">Search</button>
+                                                        @endfor
                                                     </div>
+                                                    <button type="submit" class="btn btn-primary search-btn rounded mt-2">Search</button>
                                                 </div>
                                             </form>
                                         </div>
@@ -3190,7 +3194,15 @@ use App\Models\Setting;
             color: #0d6efd;
         }
     </style>
-    <section class="section client-section" style="background-image: url('{{ Setting::getValue('client_section_bg') ? asset('storage/' . Setting::getValue('client_section_bg')) : asset('build/img/bg/client-bg.jpg') }}'); background-size: cover; background-position: center;">
+    @php
+        // The fallback used to point at build/img/bg/client-bg.jpg, which is not
+        // in the repository, so the section always logged a 404. Use an existing
+        // asset when no background has been uploaded.
+        $clientBg = Setting::getValue('client_section_bg')
+            ? asset('storage/' . Setting::getValue('client_section_bg'))
+            : asset('build/img/bg/testimonial-bg-01.png');
+    @endphp
+    <section class="section client-section" style="background-image: url('{{ $clientBg }}'); background-size: cover; background-position: center;">
         <div class="container">
             <div class="row">
                 <div class="col-xl-12 text-center wow fadeInUp" data-wow-delay="0.2s">
@@ -4417,48 +4429,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ========================================
-    // Handle Multi-trip Origin airport selection
-    // ========================================
-    document.querySelectorAll('.multi-origin-list .airport-option').forEach(function(item) {
-        item.addEventListener('click', function(e) {
-            e.preventDefault();
-            const iata = this.dataset.iata;
-            const city = this.dataset.city;
-            const country = this.dataset.country;
-            
-            document.querySelector('.multi-origin-value').value = iata;
-            document.querySelector('input[name="multi_origin_display"]').value = city + ', ' + country;
-            document.querySelector('.multi-origin-airport').textContent = iata + ' Airport';
-            
-            // Close the dropdown
-            const dropdownButton = document.querySelector('.multi-origin-list').closest('.dropdown-menu').previousElementSibling;
-            const bsDropdown = new bootstrap.Dropdown(dropdownButton);
-            bsDropdown.hide();
-        });
-    });
-
-    // ========================================
-    // Handle Multi-trip Destination airport selection
-    // ========================================
-    document.querySelectorAll('.multi-destination-list .airport-option').forEach(function(item) {
-        item.addEventListener('click', function(e) {
-            e.preventDefault();
-            const iata = this.dataset.iata;
-            const city = this.dataset.city;
-            const country = this.dataset.country;
-            
-            document.querySelector('.multi-destination-value').value = iata;
-            document.querySelector('input[name="multi_destination_display"]').value = city + ', ' + country;
-            document.querySelector('.multi-destination-airport').textContent = iata + ' Airport';
-            
-            // Close the dropdown
-            const dropdownButton = document.querySelector('.multi-destination-list').closest('.dropdown-menu').previousElementSibling;
-            const bsDropdown = new bootstrap.Dropdown(dropdownButton);
-            bsDropdown.hide();
-        });
-    });
-
-    // ========================================
     // Handle Multi-trip Origin airport selection - Second Set
     // ========================================
     document.querySelectorAll('.multi-origin-list-2 .airport-option').forEach(function(item) {
@@ -4734,7 +4704,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle form submission
     // ========================================
     const flightForm = document.querySelector('form[action*="flights.search"]');
-    if (fligh
+    if (flightForm) {
         flightForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -4781,8 +4751,40 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Redirect with GET params
             const action = flightForm.getAttribute('action') || '/flights/search';
-            const qs = new URLSearchParams(searchParams).toString();
-            window.location.href = action + '?' + qs;
+            const qs = new URLSearchParams(searchParams);
+
+            // Multi-city legs are sent as arrays; the controller validates
+            // multi_origin[], multi_destination[] and multi_departure_date[].
+            if (tripType === 'multiway') {
+                qs.delete('origin');
+                qs.delete('destination');
+                qs.delete('departure_date');
+                qs.delete('return_date');
+
+                const legs = [
+                    { origin: '.multi-origin-value', destination: '.multi-destination-value', date: '.multi-departure-date' },
+                    { origin: '.multi-origin-value-2', destination: '.multi-destination-value-2', date: '.multi-departure-date-2' },
+                ];
+
+                let found = 0;
+                legs.forEach(function (leg) {
+                    const o = document.querySelector(leg.origin)?.value || '';
+                    const d = document.querySelector(leg.destination)?.value || '';
+                    const dt = document.querySelector(leg.date)?.value || '';
+                    if (!o || !d || !dt) return;
+                    found++;
+                    qs.append('multi_origin[]', o);
+                    qs.append('multi_destination[]', d);
+                    qs.append('multi_departure_date[]', dt);
+                });
+
+                if (found === 0) {
+                    alert('Please select both legs of your multi-city trip.');
+                    return;
+                }
+            }
+
+            window.location.href = action + '?' + qs.toString();
         });
     }
     // ========================================

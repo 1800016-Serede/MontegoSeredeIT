@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="mb-4 text-left mt-2 mb-3">
-        <h5 class="mb-0 h5">{{ Edit Digital Product }}</h5>
+        <h5 class="mb-0 h5">Edit Digital Product</h5>
     </div>
     <form class="form form-horizontal mar-top" action="{{ route('digitalproducts.update', $product->id) }}"
         method="POST" enctype="multipart/form-data" id="choice_form">
@@ -28,22 +28,22 @@
                     </ul>
                     <div class="card-body">
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Product Name }}  <i class="fa fa-language text-danger" title="{{Translatable}}"></i></label>
+                            <label class="col-lg-2 col-from-label">Product Name  <i class="fa fa-language text-danger" title="Translatable"></i></label>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control" name="name"
-                                    placeholder="{{ Product Name }}"
+                                    placeholder="Product Name"
                                     value="{{ $product->getTranslation('name', $lang) }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Product File }}</label>
+                            <label class="col-lg-2 col-from-label">Product File</label>
                             <div class="col-lg-8">
                                 <div class="input-group" data-toggle="aizuploader" data-multiple="false">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                            {{ Browse }}</div>
+                                            Browse</div>
                                     </div>
-                                    <div class="form-control file-amount">{{ Choose File }}</div>
+                                    <div class="form-control file-amount">Choose File</div>
                                     <input type="hidden" name="file_name" class="selected-files"
                                         value="{{ $product->file_name }}">
                                 </div>
@@ -52,29 +52,29 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Tags }}</label>
+                            <label class="col-lg-2 col-from-label">Tags</label>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control aiz-tag-input" name="tags[]" id="tags"
-                                    value="{{ $product->tags }}" placeholder="{{ Type to add a tag }}">
+                                    value="{{ $product->tags }}" placeholder="Type to add a tag">
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Images }}</h5>
+                        <h5 class="mb-0 h6">Images</h5>
                     </div>
                     <div class="card-body">
                         <div class="form-group row">
                             <label class="col-md-2 col-form-label"
-                                for="signinSrEmail">{{ Main Images }}</label>
+                                for="signinSrEmail">Main Images</label>
                             <div class="col-md-8">
                                 <div class="input-group" data-toggle="aizuploader" data-type="image" data-multiple="true">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                            {{ Browse }}</div>
+                                            Browse</div>
                                     </div>
-                                    <div class="form-control file-amount">{{ Choose File }}</div>
+                                    <div class="form-control file-amount">Choose File</div>
                                     <input type="hidden" name="photos" value="{{ $product->photos }}"
                                         class="selected-files" required>
                                 </div>
@@ -84,15 +84,15 @@
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-md-2 col-form-label" for="signinSrEmail">{{ Thumbnail Image }}
+                            <label class="col-md-2 col-form-label" for="signinSrEmail">Thumbnail Image
                                 <small>(290x300)</small></label>
                             <div class="col-md-8">
                                 <div class="input-group" data-toggle="aizuploader" data-type="image" data-multiple="false">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                            {{ Browse }}</div>
+                                            Browse</div>
                                     </div>
-                                    <div class="form-control file-amount">{{ Choose File }}</div>
+                                    <div class="form-control file-amount">Choose File</div>
                                     <input type="hidden" name="thumbnail_img" value="{{ $product->thumbnail_img }}"
                                         class="selected-files" required>
                                 </div>
@@ -104,41 +104,41 @@
                 </div>
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Meta Tags }}</h5>
+                        <h5 class="mb-0 h6">Meta Tags</h5>
                     </div>
                     <div class="card-body">
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Meta Title }}</label>
+                            <label class="col-lg-2 col-from-label">Meta Title</label>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control" name="meta_title"
-                                    value="{{ $product->meta_title }}" placeholder="{{ Meta Title }}">
+                                    value="{{ $product->meta_title }}" placeholder="Meta Title">
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Description }}</label>
+                            <label class="col-lg-2 col-from-label">Description</label>
                             <div class="col-lg-8">
                                 <textarea name="meta_description" rows="8" class="form-control">{{ $product->meta_description }}</textarea>
                             </div>
                         </div>
                         <!-- meta keywords -->
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{Keywords}}</label>
+                            <label class="col-lg-2 col-from-label">Keywords</label>
                             <div class="col-lg-8">
-                                <textarea class="resize-off form-control" name="meta_keywords" placeholder="{{ Keyword, Keyword }}">{{ $product->meta_keywords }}</textarea>
-                                <small class="text-muted">{{ Separate with coma }}</small>
+                                <textarea class="resize-off form-control" name="meta_keywords" placeholder="Keyword, Keyword">{{ $product->meta_keywords }}</textarea>
+                                <small class="text-muted">Separate with coma</small>
                             </div>
                         </div>
                         <div class="form-group row">
                             <label class="col-md-2 col-form-label"
-                                for="signinSrEmail">{{ Meta Image }}</label>
+                                for="signinSrEmail">Meta Image</label>
                             <div class="col-md-8">
                                 <div class="input-group" data-toggle="aizuploader" data-type="image"
                                     data-multiple="false">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                            {{ Browse }}</div>
+                                            Browse</div>
                                     </div>
-                                    <div class="form-control file-amount">{{ Choose File }}</div>
+                                    <div class="form-control file-amount">Choose File</div>
                                     <input type="hidden" name="meta_img" value="{{ $product->meta_img }}"
                                         class="selected-files">
                                 </div>
@@ -147,9 +147,9 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-lg-2 col-form-label">{{ Slug }}</label>
+                            <label class="col-lg-2 col-form-label">Slug</label>
                             <div class="col-lg-8">
-                                <input type="text" placeholder="{{ Slug }}" id="slug"
+                                <input type="text" placeholder="Slug" id="slug"
                                     name="slug" value="{{ $product->slug }}" class="form-control">
                             </div>
                         </div>
@@ -157,28 +157,28 @@
                 </div>
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Price }}</h5>
+                        <h5 class="mb-0 h6">Price</h5>
                     </div>
                     <div class="card-body">
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Unit price }}</label>
+                            <label class="col-lg-2 col-from-label">Unit price</label>
                             <div class="col-lg-8">
-                                <input type="text" placeholder="{{ Unit price }}" name="unit_price"
+                                <input type="text" placeholder="Unit price" name="unit_price"
                                     class="form-control" value="{{ $product->unit_price }}" required>
                             </div>
                         </div>
                         @if (addon_is_activated('gst_system'))
                         <div class="w-100">
                             <div class="form-group mb-2 row">
-                                <label class="col-lg-2 col-from-label">{{HSN Code}}</label>
+                                <label class="col-lg-2 col-from-label">HSN Code</label>
                                 <div class="col-lg-8">
-                                    <input type="text" lang="en" value="{{ $product->hsn_code }}"  placeholder="{{ HSN Code }}" name="hsn_code" class="form-control">
+                                    <input type="text" lang="en" value="{{ $product->hsn_code }}"  placeholder="HSN Code" name="hsn_code" class="form-control">
                                 </div>
                             </div>
                             <div class="form-group mb-2 row">
-                                <label class="col-lg-2 col-from-label">{{GST Rate (%)}}</label>
+                                <label class="col-lg-2 col-from-label">GST Rate (%)</label>
                                 <div class="col-lg-8">
-                                    <input type="number" lang="en" min="0" value="{{ $product->gst_rate }}" step="0.01" placeholder="{{ GST Rate }}" name="gst_rate" class="form-control">
+                                    <input type="number" lang="en" min="0" value="{{ $product->gst_rate }}" step="0.01" placeholder="GST Rate" name="gst_rate" class="form-control">
                                 </div>
                             </div>
                         </div>
@@ -202,16 +202,16 @@
                                 <div class="col-lg-6">
                                     <input type="hidden" value="{{$tax->id}}" name="tax_id[]">
                                     <input type="number" lang="en" min="0" step="0.01"
-                                        placeholder="{{ tax }}" name="tax[]" class="form-control"
+                                        placeholder="tax" name="tax[]" class="form-control"
                                         value="{{ $tax_amount }}" required>
                                 </div>
                                 <div class="col-md-2">
                                     <select class="form-control aiz-selectpicker" name="tax_type[]" required>
                                         <option value="amount" @if($tax_type == 'amount') selected @endif>
-                                            {{Flat}}
+                                            Flat
                                         </option>
                                         <option value="percent" @if($tax_type == 'percent') selected @endif>
-                                            {{Percent}}
+                                            Percent
                                         </option>
                                     </select>
                                 </div>
@@ -226,30 +226,30 @@
 
                         <div class="form-group row">
                             <label class="col-lg-2 col-from-label"
-                                for="start_date">{{ Discount Date Range }}</label>
+                                for="start_date">Discount Date Range</label>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control aiz-date-range"
                                     value="{{ $start_date && $end_date ? $start_date . ' to ' . $end_date : '' }}" name="date_range"
-                                    placeholder="{{ Select Date }}" data-time-picker="true"
+                                    placeholder="Select Date" data-time-picker="true"
                                     data-format="DD-MM-Y HH:mm:ss" data-separator=" to " autocomplete="off">
                             </div>
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Discount }}</label>
+                            <label class="col-lg-2 col-from-label">Discount</label>
                             <div class="col-lg-6">
                                 <input type="number" lang="en" min="0" step="0.01"
-                                    placeholder="{{ Discount }}" name="discount" class="form-control"
+                                    placeholder="Discount" name="discount" class="form-control"
                                     value="{{ $product->discount }}" required>
                             </div>
                             <div class="col-lg-2">
                                 <select class="form-control aiz-selectpicker" name="discount_type" required>
                                     <option value="amount" <?php if ($product->discount_type == 'amount') {
                                         echo 'selected';
-                                    } ?>>{{ Flat }}</option>
+                                    } ?>>Flat</option>
                                     <option value="percent" <?php if ($product->discount_type == 'percent') {
                                         echo 'selected';
-                                    } ?>>{{ Percent }}</option>
+                                    } ?>>Percent</option>
                                 </select>
                             </div>
                         </div>
@@ -257,32 +257,32 @@
                         <!-- External link -->
                         <div class="form-group row">
                             <label class="col-lg-2 col-from-label">
-                                {{External link}}
+                                External link
                             </label>
                             <div class="col-lg-8">
-                                <input type="text" placeholder="{{ External link }}" value="{{ $product->external_link }}" name="external_link" class="form-control">
-                                <small class="text-muted">{{Leave it blank if you do not use external site link}}</small>
+                                <input type="text" placeholder="External link" value="{{ $product->external_link }}" name="external_link" class="form-control">
+                                <small class="text-muted">Leave it blank if you do not use external site link</small>
                             </div>
                         </div>
                         <!-- External link button text -->
                         <div class="form-group row">
                                 <label class="col-lg-2 col-from-label">
-                                    {{External link button text}}
+                                    External link button text
                                 </label>
                                 <div class="col-lg-8">
-                                    <input type="text" placeholder="{{ External link button text }}" name="external_link_btn" value="{{ $product->external_link_btn }}" class="form-control">
-                                    <small class="text-muted">{{Leave it blank if you do not use external site link}}</small>
+                                    <input type="text" placeholder="External link button text" name="external_link_btn" value="{{ $product->external_link_btn }}" class="form-control">
+                                    <small class="text-muted">Leave it blank if you do not use external site link</small>
                                 </div>
                         </div>
                     </div>
                 </div>
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Description }}</h5>
+                        <h5 class="mb-0 h6">Description</h5>
                     </div>
                     <div class="card-body">
                         <div class="form-group row">
-                            <label class="col-lg-2 col-from-label">{{ Description }} <i class="fa fa-language text-danger" title="{{Translatable}}"></i></label>
+                            <label class="col-lg-2 col-from-label">Description <i class="fa fa-language text-danger" title="Translatable"></i></label>
                             <div class="col-lg-9">
                                 <textarea class="aiz-text-editor" name="description">{{ $product->getTranslation('description', $lang) }}</textarea>
                             </div>
@@ -290,10 +290,10 @@
                     </div>
                 </div>
 
-                {{-- Frequently Bought Products --}}
+                -- Frequently Bought Products --
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Frequently Bought }}</h5>
+                        <h5 class="mb-0 h6">Frequently Bought</h5>
                     </div>
                     <div class="w-100">
                         <div class="d-flex my-3"> 
@@ -306,7 +306,7 @@
                                     onchange="fq_bought_product_selection_type()"
                                     @if($product->frequently_bought_selection_type == 'product') checked @endif
                                 >
-                                <label for="fq_bought_select_products" class="fs-6 fw-semibold mb-0 ml-2">{{Select Product}}</label>
+                                <label for="fq_bought_select_products" class="fs-6 fw-semibold mb-0 ml-2">Select Product</label>
                             </div>
                             <div class="radio mar-btm mr-3 d-flex align-items-center">
                                 <input
@@ -317,7 +317,7 @@
                                     onchange="fq_bought_product_selection_type()"
                                     @if($product->frequently_bought_selection_type == 'category') checked @endif
                                 >
-                                <label for="fq_bought_select_category" class="fs-6 fw-semibold mb-0 ml-2">{{Select Category}}</label>
+                                <label for="fq_bought_select_category" class="fs-6 fw-semibold mb-0 ml-2">Select Category</label>
                             </div>
                         </div>
                         
@@ -335,10 +335,10 @@
                                                     <table class="table aiz-table mb-0">
                                                         <thead>
                                                             <tr>
-                                                                <th class="opacity-50 pl-0">{{ Product Thumb }}</th>
-                                                                <th class="opacity-50">{{ Product Name }}</th>
-                                                                <th class="opacity-50">{{ Category }}</th>
-                                                                <th class="opacity-50 text-right pr-0">{{ Options }}</th>
+                                                                <th class="opacity-50 pl-0">Product Thumb</th>
+                                                                <th class="opacity-50">Product Name</th>
+                                                                <th class="opacity-50">Category</th>
+                                                                <th class="opacity-50 text-right pr-0">Options</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -347,16 +347,16 @@
                                                                     <input type="hidden" name="fq_bought_product_ids[]" value="{{ $fQBproduct->frequently_bought_product->id }}">
                                                                     <td class="w-150px pl-0" style="vertical-align: middle;">
                                                                         <p class="d-block size-48px">
-                                                                            <img src="{{ uploaded_asset($fQBproduct->frequently_bought_product->thumbnail_img) }}" alt="{{ Image}}" 
+                                                                            <img src="{{ uploaded_asset($fQBproduct->frequently_bought_product->thumbnail_img) }}" alt="Image" 
                                                                                 class="h-100 img-fit lazyload" onerror="this.onerror=null;this.src='{{ url('assets/img/placeholder.jpg') }}';">
                                                                         </p>
                                                                     </td>
                                                                     <td style="vertical-align: middle;">
-                                                                        <p class="d-block fs-13 fw-700 hov-text-primary mb-1 text-dark" title="{{ Product Name }}">
+                                                                        <p class="d-block fs-13 fw-700 hov-text-primary mb-1 text-dark" title="Product Name">
                                                                             {{ $fQBproduct->frequently_bought_product->getTranslation('name') }}
                                                                         </p>
                                                                     </td>
-                                                                    <td style="vertical-align: middle;">{{ $fQBproduct->frequently_bought_product->main_category->name ?? Category Not Found }}</td>
+                                                                    <td style="vertical-align: middle;">{{ $fQBproduct->frequently_bought_product->main_category->name ?? 'Category Not Found' }}</td>
                                                                     <td class="text-right pr-0" style="vertical-align: middle;">
                                                                         <button type="button" class="mt-1 btn btn-icon btn-circle btn-sm btn-soft-danger" data-toggle="remove-parent" data-parent=".remove-parent">
                                                                             <i class="fa fa-trash"></i>
@@ -375,11 +375,11 @@
                                             class="btn btn-block border border-dashed hov-bg-soft-secondary fs-6 rounded-0 d-flex align-items-center justify-content-center"
                                             onclick="showFqBoughtProductModal()">
                                             <i class="fa fa-plus"></i>
-                                            <span class="ml-2">{{ Add More }}</span>
+                                            <span class="ml-2">Add More</span>
                                         </button>
                                     </div>
         
-                                    {{-- Select Category for Frequently Bought Product --}}
+                                    -- Select Category for Frequently Bought Product --
                                     <div class="fq_bought_select_category_div d-none">
                                         @php 
                                             $fq_bought_product_category_id = $product->frequently_bought_products()->where('category_id','!=', null)->first(); 
@@ -387,11 +387,11 @@
                                             
                                         @endphp
                                         <div class="form-group row">
-                                            <label class="col-md-2 col-from-label">{{Category}}</label>
+                                            <label class="col-md-2 col-from-label">Category</label>
                                             <div class="col-md-10">
                                                 <select
                                                     class="form-control aiz-selectpicker"
-                                                    data-placeholder="{{ Select a Category}}"
+                                                    data-placeholder="Select a Category"
                                                     name="fq_bought_product_category_id"
                                                     data-live-search="true"
                                                     data-selected="{{ $fqCategory }}"
@@ -416,12 +416,12 @@
             <div class="col-lg-4">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Product Category }}</h5>
+                        <h5 class="mb-0 h6">Product Category</h5>
                         <h6 class="float-right fs-13 mb-0">
-                            {{ Select Main }}
+                            Select Main
                             <span class="position-relative main-category-info-icon">
                                 <i class="fa fa-question-circle fs-18 text-info"></i>
-                                <span class="main-category-info bg-soft-info p-2 position-absolute d-none border">{{ This will be used for commission based calculations and homepage category wise product Show. }}</span>
+                                <span class="main-category-info bg-soft-info p-2 position-absolute d-none border">This will be used for commission based calculations and homepage category wise product Show.</span>
                             </span>
                         </h6>
                     </div>
@@ -444,7 +444,7 @@
             </div>
             <div class="col-12">
                 <div class="float-right mb-3">
-                    <button type="submit" name="button" class="btn btn-primary">{{ Update Product }}</button>
+                    <button type="submit" name="button" class="btn btn-primary">Update Product</button>
                 </div>
             </div>
         </div>
