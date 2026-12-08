@@ -26,9 +26,9 @@ class YesimService
 
     public function __construct()
     {
-        $this->apiKey = config('services.yesim.api_key', env('YESIM_API_KEY', ''));
-        $this->partnerId = config('services.yesim.partner_id', env('YESIM_PARTNER_ID', ''));
-        $this->baseUrl = config('services.yesim.base_url', env('YESIM_API_BASE_URL', 'https://api.yesim.app'));
+        $this->apiKey = (string) config('services.yesim.api_key', env('YESIM_API_KEY', ''));
+        $this->partnerId = (string) config('services.yesim.partner_id', env('YESIM_PARTNER_ID', ''));
+        $this->baseUrl = (string) config('services.yesim.base_url', env('YESIM_API_BASE_URL', 'https://api.yesim.app'));
     }
 
     /**

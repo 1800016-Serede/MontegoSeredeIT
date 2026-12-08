@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'mpesa/callback',
             'payment/mpesa/callback',
+            // Gateway webhooks: signed/verified by the provider, no browser session.
+            'payments/events/*',
+            'payments/awards/*',
             'preferences/*',
             'api/*',
         ]);
