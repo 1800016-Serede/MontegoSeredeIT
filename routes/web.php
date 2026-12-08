@@ -204,10 +204,13 @@ Route::post('/payment/stripe/webhook', [App\Http\Controllers\PaymentController::
 // PayPal return/capture
 Route::get('/payment/paypal/return', [App\Http\Controllers\PaymentController::class, 'capturePayPalReturn'])->name('payment.paypal.return');
 
-// M-Pesa callback endpoint
+// M-Pesa callback endpoint (flights, hotels, vacation packages)
 Route::post('/payment/mpesa/callback', [App\Http\Controllers\PaymentController::class, 'mpesaCallback'])->name('payment.mpesa.callback');
-// Backward-compatible alias for older callback URLs
-Route::post('/payments/events/mpesa/callback', [App\Http\Controllers\PaymentController::class, 'mpesaCallback'])->name('payment.mpesa.callback.legacy');
+// NOTE: /payments/events/mpesa/callback used to be aliased to the handler above.
+// Laravel matches the first registered route, so the alias shadowed the event
+// ticketing callback registered further down and event bookings were never
+// confirmed by M-Pesa. The alias is gone; the event callback lives in the
+// EVENT TICKETING MODULE section below.
 
 // Payment success route
 Route::get('/payment/success', function (\Illuminate\Http\Request $request) {

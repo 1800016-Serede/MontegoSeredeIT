@@ -16,6 +16,7 @@ class EventPaymentController extends Controller
         protected EventTicketService $ticketService,
         protected \App\Services\JengaService $jengaService,
         protected PesapalService $pesapalService,
+        protected \App\Services\PaymentCallbackVerifier $callbackVerifier,
     ) {}
 
     // -------------------------------------------------------
@@ -35,47 +36,45 @@ class EventPaymentController extends Controller
 
         try {
             $body = $payload['Body']['stkCallback'] ?? null;
-            $code = $body['ResultCode'] ?? -1;
-            $checkoutId = $body['CheckoutRequestID'] ?? null;
-            $ref  = null;
 
-            // Extract booking ref from AccountReference in metadata
-            $items = $body['CallbackMetadata']['Item'] ?? [];
-            foreach ($items as $item) {
-                if ($item['Name'] === 'AccountReference') {
-                    $ref = $item['Value'] ?? null;
-                }
-            }
-
-            if (!$ref) {
-                if ($checkoutId) {
-                    $booking = EventBooking::where('payment_reference', $checkoutId)->first();
-                    $ref     = $booking?->booking_ref;
-                }
-            }
-
-            if (!$ref) {
-                Log::warning('M-Pesa event callback: could not identify booking', $payload);
+            if (!is_array($body)) {
+                Log::warning('M-Pesa event callback: missing stkCallback body', $payload);
                 return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
             }
 
-            $booking = EventBooking::where('booking_ref', $ref)->first();
+            $checkoutId = $body['CheckoutRequestID'] ?? null;
+
+            // Identify the booking by the checkout id we stored when the STK
+            // push was sent. The AccountReference is shown on the payment
+            // screen, so it is public knowledge and cannot be used to decide
+            // which booking a callback belongs to.
+            $booking = $checkoutId
+                ? EventBooking::where('payment_reference', $checkoutId)->first()
+                : null;
 
             if (!$booking) {
-                Log::warning('M-Pesa event callback: booking not found', ['ref' => $ref]);
+                Log::warning('M-Pesa event callback: no booking for checkout id', [
+                    'checkout_id' => $checkoutId,
+                ]);
                 return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
             }
 
-            $transactionId = null;
-            $amount = null;
-            foreach ($items as $item) {
-                if ($item['Name'] === 'MpesaReceiptNumber') {
-                    $transactionId = $item['Value'] ?? null;
-                }
-                if ($item['Name'] === 'Amount') {
-                    $amount = $item['Value'] ?? null;
-                }
+            // Already settled: acknowledge and stop. A replayed callback must
+            // not re-issue tickets or confirmation emails.
+            if ($booking->status === 'confirmed' || $booking->payment_status === 'paid') {
+                Log::info('M-Pesa event callback: booking already settled', [
+                    'booking_ref' => $booking->booking_ref,
+                ]);
+                return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
             }
+
+            // Never trust the posted ResultCode: re-check the checkout id, the
+            // amount and the payment itself with Daraja.
+            $verification = $this->callbackVerifier->verifyMpesaStk(
+                $body,
+                $booking->payment_reference,
+                (float) ceil((float) $booking->total_amount)
+            );
 
             $this->ticketService->logPayment(
                 $booking->id,
@@ -83,27 +82,32 @@ class EventPaymentController extends Controller
                 'mpesa',
                 'inbound',
                 'callback',
-                [],
+                ['verification' => $verification],
                 $payload,
-                $transactionId,
-                $code === 0 ? 'success' : 'failed'
+                $verification['receipt'] ?? $checkoutId,
+                $verification['verified'] ? 'verified' : $verification['status'] . ' (' . $verification['reason'] . ')'
             );
 
-            if ($code === 0) {
-                $this->ticketService->confirmBooking($booking, $checkoutId ?? $ref, [
-                    'payment_status'       => 'paid',
-                    'mpesa_receipt_number'  => $transactionId,
-                    'mpesa_amount'          => $amount,
+            if ($verification['verified']) {
+                $this->ticketService->confirmBooking($booking, $checkoutId ?? $booking->booking_ref, [
+                    'payment_status'        => 'paid',
+                    'mpesa_receipt_number'  => $verification['receipt'],
                     'payment_method'        => 'mpesa',
-                    'mpesa_checkout_id'    => $checkoutId,
                 ]);
                 $this->sendConfirmationEmail($booking);
-            } else {
+            } elseif ($verification['status'] === 'failed') {
                 $booking->update([
-                    'payment_status'       => 'failed',
-                    'notes'                => trim(($booking->notes ? $booking->notes . "\n" : '') . 'M-Pesa payment failed: ' . ($body['ResultDesc'] ?? '')),
+                    'payment_status' => 'failed',
+                    'notes'          => trim(($booking->notes ? $booking->notes . "\n" : '') . 'M-Pesa payment failed: ' . $verification['reason']),
                 ]);
-                $this->ticketService->cancelBooking($booking, 'M-Pesa payment failed: ' . ($body['ResultDesc'] ?? ''));
+                $this->ticketService->cancelBooking($booking, 'M-Pesa payment failed: ' . $verification['reason']);
+            } else {
+                // Not proven and not refused: leave the booking pending so the
+                // status page can confirm it once Daraja settles.
+                Log::warning('M-Pesa event callback not confirmed', [
+                    'booking_ref' => $booking->booking_ref,
+                    'reason'      => $verification['reason'],
+                ]);
             }
         } catch (\Throwable $e) {
             Log::error('M-Pesa event callback processing error', ['error' => $e->getMessage()]);
@@ -189,26 +193,65 @@ class EventPaymentController extends Controller
         );
 
         try {
-            $ref    = $payload['tx_ref'] ?? $payload['reference'] ?? null;
-            $status = strtolower($payload['status'] ?? '');
+            $reference = $payload['tx_ref'] ?? $payload['reference'] ?? null;
 
-            if (!$ref) {
+            if (!$reference) {
+                Log::warning('Card event callback: missing reference', $payload);
                 return response()->json(['status' => 'ok']);
             }
 
-            $booking = EventBooking::where('booking_ref', $ref)
-                ->orWhere('payment_reference', $ref)
+            $booking = EventBooking::where('payment_reference', $reference)
+                ->orWhere('booking_ref', $reference)
                 ->first();
 
             if (!$booking) {
+                Log::warning('Card event callback: booking not found', ['reference' => $reference]);
                 return response()->json(['status' => 'ok']);
             }
 
-            if (in_array($status, ['successful', 'success', 'completed'])) {
-                $this->ticketService->confirmBooking($booking, $payload['flw_ref'] ?? $ref);
+            if ($booking->status === 'confirmed' || $booking->payment_status === 'paid') {
+                Log::info('Card event callback: booking already settled', [
+                    'booking_ref' => $booking->booking_ref,
+                ]);
+                return response()->json(['status' => 'ok']);
+            }
+
+            // The posted "status" field is worthless on its own: anyone can
+            // post status=successful. Verify the transaction with the gateway
+            // and match it against the amount and currency we are owed.
+            $verification = $this->callbackVerifier->verifyCardPayment(
+                (string) $reference,
+                $booking->payment_reference,
+                (float) $booking->total_amount,
+                $booking->currency
+            );
+
+            $this->ticketService->logPayment(
+                $booking->id,
+                $booking->booking_ref,
+                'card',
+                'inbound',
+                'callback',
+                ['verification' => $verification],
+                $payload,
+                $verification['transaction_id'] ?? $reference,
+                $verification['verified'] ? 'verified' : $verification['status'] . ' (' . $verification['reason'] . ')'
+            );
+
+            if ($verification['verified']) {
+                $this->ticketService->confirmBooking(
+                    $booking,
+                    $verification['transaction_id'] ?? $reference,
+                    ['payment_status' => 'paid', 'payment_method' => 'card']
+                );
                 $this->sendConfirmationEmail($booking);
-            } elseif (in_array($status, ['failed', 'cancelled'])) {
-                $this->ticketService->cancelBooking($booking, 'Card payment failed');
+            } elseif ($verification['status'] === 'failed') {
+                $this->ticketService->cancelBooking($booking, 'Card payment failed: ' . $verification['reason']);
+            } else {
+                Log::warning('Card event callback not confirmed', [
+                    'booking_ref' => $booking->booking_ref,
+                    'reason'      => $verification['reason'],
+                ]);
             }
         } catch (\Throwable $e) {
             Log::error('Card event callback error', ['error' => $e->getMessage()]);

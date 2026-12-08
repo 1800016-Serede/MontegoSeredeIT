@@ -7,6 +7,7 @@ use App\Models\AwardVote;
 use App\Models\Event;
 use App\Services\AwardVoteService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
@@ -17,6 +18,7 @@ class AwardVoteController extends Controller
 {
     public function __construct(
         protected AwardVoteService $awardVotes,
+        protected \App\Services\PaymentCallbackVerifier $callbackVerifier,
     ) {}
 
     /**
@@ -136,6 +138,8 @@ class AwardVoteController extends Controller
             $vote = $resolved['model'];
             $vote->loadMissing('nominee', 'category');
 
+            $vote = $this->reconcileVote($vote);
+
             return response()->json([
                 'found'          => true,
                 'type'           => 'vote',
@@ -157,6 +161,8 @@ class AwardVoteController extends Controller
         /** @var AwardNominee $nominee */
         $nominee = $resolved['model'];
         $nominee->loadMissing('category.event');
+
+        $nominee = $this->reconcileNomination($nominee);
 
         return response()->json([
             'found'          => true,
@@ -232,75 +238,80 @@ class AwardVoteController extends Controller
         Log::info('Award M-Pesa callback received', $payload);
 
         try {
-            $body       = $payload['Body']['stkCallback'] ?? null;
-            $code       = $body['ResultCode'] ?? -1;
+            $body = $payload['Body']['stkCallback'] ?? null;
+
+            if (!is_array($body)) {
+                Log::warning('Award M-Pesa callback: missing stkCallback body', $payload);
+                return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+            }
+
             $checkoutId = $body['CheckoutRequestID'] ?? null;
-            $items      = $body['CallbackMetadata']['Item'] ?? [];
 
-            $ref = null;
-            $receipt = null;
-            $amount = null;
-
-            foreach ($items as $item) {
-                switch ($item['Name'] ?? null) {
-                    case 'AccountReference':
-                        $ref = $item['Value'] ?? null;
-                        break;
-                    case 'MpesaReceiptNumber':
-                        $receipt = $item['Value'] ?? null;
-                        break;
-                    case 'Amount':
-                        $amount = $item['Value'] ?? null;
-                        break;
-                }
-            }
-
-            // Fall back to the stored checkout id when the account reference
-            // was truncated or missing.
-            if (!$ref && $checkoutId) {
-                $vote = AwardVote::where('payment_reference', $checkoutId)->first();
-                $ref  = $vote?->vote_ref
-                    ?? AwardNominee::where('payment_reference', $checkoutId)->value('nomination_ref');
-            }
-
-            if (!$ref) {
-                Log::warning('Award M-Pesa callback could not identify a record', $payload);
+            if (!$checkoutId) {
+                Log::warning('Award M-Pesa callback: missing checkout id', $payload);
                 return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
             }
 
-            $resolved = $this->awardVotes->resolveReference($ref);
+            // Bind the callback to a record by the checkout id we stored when
+            // the STK push was sent. The vote_ref / nomination_ref is printed
+            // on the payment screen, so it must never be trusted to identify
+            // the record a callback is for.
+            $vote    = AwardVote::where('payment_reference', $checkoutId)->first();
+            $nominee = $vote ? null : AwardNominee::where('payment_reference', $checkoutId)->first();
 
-            if (!$resolved) {
-                Log::warning('Award M-Pesa callback: unknown reference', ['ref' => $ref]);
+            if (!$vote && !$nominee) {
+                Log::warning('Award M-Pesa callback: no record for checkout id', [
+                    'checkout_id' => $checkoutId,
+                ]);
                 return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
             }
 
-            if ($resolved['type'] === 'vote') {
-                /** @var AwardVote $vote */
-                $vote = $resolved['model'];
+            $record   = $vote ?? $nominee;
+            $expected = $vote
+                ? (float) ceil((float) $vote->amount)
+                : (float) ceil((float) ($nominee->category?->nomination_fee ?? 0));
 
-                if ((int) $code === 0) {
-                    $this->awardVotes->confirmVote($vote, $checkoutId ?? $ref, [
-                        'mpesa_receipt' => $receipt,
-                        'mpesa_amount'  => $amount,
+            $verification = $this->callbackVerifier->verifyMpesaStk(
+                $body,
+                $record->payment_reference,
+                $expected
+            );
+
+            if ($verification['verified']) {
+                if ($vote) {
+                    $this->awardVotes->confirmVote($vote, $checkoutId, [
+                        'mpesa_receipt' => $verification['receipt'],
+                        'mpesa_amount'  => $verification['amount'],
                         'checkout_id'   => $checkoutId,
+                        'verified_by'   => 'daraja_query',
                     ]);
                 } else {
-                    $this->awardVotes->failVote($vote, $body['ResultDesc'] ?? 'M-Pesa payment failed');
+                    $this->awardVotes->confirmNomination($nominee, $checkoutId, [
+                        'mpesa_receipt' => $verification['receipt'],
+                        'mpesa_amount'  => $verification['amount'],
+                        'checkout_id'   => $checkoutId,
+                        'verified_by'   => 'daraja_query',
+                    ]);
+                }
+
+                return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+            }
+
+            if ($verification['status'] === 'failed') {
+                $reason = 'M-Pesa payment failed: ' . $verification['reason'];
+
+                if ($vote) {
+                    $this->awardVotes->failVote($vote, $reason);
+                } else {
+                    $this->awardVotes->failNomination($nominee, $reason);
                 }
             } else {
-                /** @var AwardNominee $nominee */
-                $nominee = $resolved['model'];
-
-                if ((int) $code === 0) {
-                    $this->awardVotes->confirmNomination($nominee, $checkoutId ?? $ref, [
-                        'mpesa_receipt' => $receipt,
-                        'mpesa_amount'  => $amount,
-                        'checkout_id'   => $checkoutId,
-                    ]);
-                } else {
-                    $this->awardVotes->failNomination($nominee, $body['ResultDesc'] ?? 'M-Pesa payment failed');
-                }
+                // Unproven: leave it pending. The payment screen re-checks
+                // Daraja and confirms once the transaction settles.
+                Log::warning('Award M-Pesa callback not confirmed', [
+                    'checkout_id' => $checkoutId,
+                    'reason'      => $verification['reason'],
+                ]);
             }
         } catch (\Throwable $e) {
             Log::error('Award M-Pesa callback processing error', ['error' => $e->getMessage()]);
@@ -312,6 +323,61 @@ class AwardVoteController extends Controller
     // -------------------------------------------------------
     // Helpers
     // -------------------------------------------------------
+    /**
+     * A callback may be late, lost, or arrive while Daraja is still settling.
+     * The payment screen polls here, so this is the natural place to ask Daraja
+     * directly whether the stored checkout id was paid.
+     *
+     * Throttled per reference so a 4 second poll does not hammer Daraja.
+     */
+    protected function reconcileVote(AwardVote $vote): AwardVote
+    {
+        if ($vote->counted || !$vote->payment_reference) {
+            return $vote;
+        }
+
+        $cacheKey = 'award-vote-recheck:' . $vote->vote_ref;
+
+        if (Cache::has($cacheKey)) {
+            return $vote;
+        }
+
+        Cache::put($cacheKey, true, 6);
+
+        if (!$this->callbackVerifier->mpesaCheckoutWasPaid($vote->payment_reference)) {
+            return $vote;
+        }
+
+        return $this->awardVotes->confirmVote($vote, $vote->payment_reference, [
+            'checkout_id' => $vote->payment_reference,
+            'verified_by' => 'daraja_query_on_poll',
+        ]);
+    }
+
+    protected function reconcileNomination(AwardNominee $nominee): AwardNominee
+    {
+        if ($nominee->is_paid || !$nominee->payment_reference) {
+            return $nominee;
+        }
+
+        $cacheKey = 'award-nomination-recheck:' . $nominee->nomination_ref;
+
+        if (Cache::has($cacheKey)) {
+            return $nominee;
+        }
+
+        Cache::put($cacheKey, true, 6);
+
+        if (!$this->callbackVerifier->mpesaCheckoutWasPaid($nominee->payment_reference)) {
+            return $nominee;
+        }
+
+        return $this->awardVotes->confirmNomination($nominee, $nominee->payment_reference, [
+            'checkout_id' => $nominee->payment_reference,
+            'verified_by' => 'daraja_query_on_poll',
+        ]);
+    }
+
     protected function confirmNominationFromStripe(AwardNominee $nominee, string $sessionId): bool
     {
         $secret = env('STRIPE_SECRET');
