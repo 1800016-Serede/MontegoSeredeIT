@@ -6,6 +6,7 @@ use App\Models\Provider;
 use App\Models\Hotel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Support\HttpClientOptions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 
@@ -41,155 +42,61 @@ class AmadeusHotelService
         }
 
         try {
-            // CLEANUP: Ensure endpoint doesn't have a trailing slash
+            // Ensure the configured endpoint has no trailing slash.
             $baseUrl = rtrim($this->provider->endpoint, '/');
 
-            // IMPORTANT: Removed the forced production fallback.
-            // Test keys ONLY work on test.api.amadeus.com
-
-            $options = [
-                'verify' => false, // TEMPORARY: Skip SSL verification for local testing
-                'timeout' => 60, // Increased total timeout
-                'connect_timeout' => 60, // Increased connect timeout
-            ];
+            $options = HttpClientOptions::secure([
+                'timeout'         => 60,
+                'connect_timeout' => 60,
+            ]);
 
             if (env('HTTP_PROXY')) {
                 $options['proxy'] = env('HTTP_PROXY');
             }
 
-            $response = Http::asForm()->retry(3, 100)->withOptions($options)->post($baseUrl . '/v1/security/oauth2/token', [
-                'grant_type'    => 'client_credentials',
-                'client_id'     => trim($this->provider->api_key),
-                'client_secret' => trim($this->provider->api_secret),
-            ]);
-
-            // Check for DNS resolution errors in token response
-            if (!$response->successful()) {
-                $responseBody = $response->body();
-                $statusCode = $response->status();
-
-                // Check if this is a DNS resolution failure
-                if ($statusCode === 0 || strpos($responseBody, 'Could not resolve host') !== false ||
-                    strpos($responseBody, 'DNS resolution failed') !== false ||
-                    strpos($responseBody, 'Name resolution failure') !== false) {
-
-                    Log::warning('DNS resolution failed for Amadeus token API, attempting fallback mechanisms', [
-                        'endpoint' => $baseUrl,
-                        'status' => $statusCode,
-                        'response_body' => substr($responseBody, 0, 200)
-                    ]);
-
-                    goto token_dns_fallback;
-                }
-
-                Log::error('Amadeus Hotel Token Error', [
-                    'status' => $statusCode,
-                    'body' => $response->json() // JSON is easier to read in logs
+            $response = Http::asForm()
+                ->retry(3, 200, throw: false)
+                ->withOptions($options)
+                ->post($baseUrl . '/v1/security/oauth2/token', [
+                    'grant_type'    => 'client_credentials',
+                    'client_id'     => trim($this->provider->api_key),
+                    'client_secret' => trim($this->provider->api_secret),
                 ]);
 
-                // If 401, don't just disable it, alert the dev.
+            if (!$response->successful()) {
+                $statusCode = $response->status();
+
+                Log::error('Amadeus Hotel Token Error', [
+                    'status'   => $statusCode,
+                    'endpoint' => $baseUrl,
+                    'body'     => substr($response->body(), 0, 500),
+                ]);
+
                 if ($statusCode === 401) {
-                    Log::error('Check Amadeus Dashboard: Are these Test or Live keys?');
+                    Log::error('Check Amadeus Dashboard: are these test or live keys, and does the configured endpoint match the key type?');
+                }
+
+                if ($statusCode === 0) {
+                    Log::error('Amadeus token request could not connect. Check DNS and TLS from the server; set CURL_CA_BUNDLE if the CA store is stale.');
                 }
 
                 return null;
             }
 
-            $tokenData = $response->json();
-            $accessToken = $tokenData['access_token'];
-            $expiresIn = $tokenData['expires_in'] ?? 1799;
+            $tokenData   = $response->json();
+            $accessToken = $tokenData['access_token'] ?? null;
 
-            Cache::put($cacheKey, $accessToken, $expiresIn - 60);
+            if (!$accessToken) {
+                Log::error('Amadeus token response did not include an access_token.');
+                return null;
+            }
+
+            $expiresIn = (int) ($tokenData['expires_in'] ?? 1799);
+            Cache::put($cacheKey, $accessToken, max(60, $expiresIn - 60));
 
             return trim($accessToken);
-
-            // Token DNS Fallback Mechanisms
-            token_dns_fallback:
-
-            // Method 1: Try with direct IP resolution for token
-            try {
-                Log::info('Attempting token DNS fallback: Direct IP resolution');
-
-                $ipTokenResponse = Http::asForm()->withOptions([
-                    'verify' => false,
-                    'timeout' => 60,
-                    'connect_timeout' => 30,
-                    'curl' => [
-                        CURLOPT_RESOLVE => ['test.api.amadeus.com:443:18.192.38.254'],
-                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                        CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                    ],
-                ])->post($baseUrl . '/v1/security/oauth2/token', [
-                    'grant_type' => 'client_credentials',
-                    'client_id' => trim($this->provider->api_key),
-                    'client_secret' => trim($this->provider->api_secret),
-                ]);
-
-                if ($ipTokenResponse->successful()) {
-                    Log::info('Token DNS fallback successful: Direct IP resolution worked');
-                    $tokenData = $ipTokenResponse->json();
-                    $accessToken = $tokenData['access_token'];
-                    $expiresIn = $tokenData['expires_in'] ?? 1799;
-                    Cache::put($cacheKey, $accessToken, $expiresIn - 60);
-                    return $accessToken;
-                }
-
-                Log::warning('Token DNS fallback failed: Direct IP resolution', [
-                    'status' => $ipTokenResponse->status(),
-                    'body' => substr($ipTokenResponse->body(), 0, 200)
-                ]);
-
-            } catch (\Exception $e) {
-                Log::warning('Token DNS fallback exception: Direct IP resolution', [
-                    'error' => $e->getMessage()
-                ]);
-            }
-
-            // Method 2: Try with IPv4 forcing for token
-            try {
-                Log::info('Attempting token DNS fallback: IPv4 forcing');
-
-                $ipv4TokenResponse = Http::asForm()->withOptions([
-                    'verify' => false,
-                    'timeout' => 60,
-                    'connect_timeout' => 30,
-                    'curl' => [
-                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                        CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                        CURLOPT_DNS_USE_GLOBAL_CACHE => false,
-                    ],
-                ])->post($baseUrl . '/v1/security/oauth2/token', [
-                    'grant_type' => 'client_credentials',
-                    'client_id' => trim($this->provider->api_key),
-                    'client_secret' => trim($this->provider->api_secret),
-                ]);
-
-                if ($ipv4TokenResponse->successful()) {
-                    Log::info('Token DNS fallback successful: IPv4 forcing worked');
-                    $tokenData = $ipv4TokenResponse->json();
-                    $accessToken = $tokenData['access_token'];
-                    $expiresIn = $tokenData['expires_in'] ?? 1799;
-                    Cache::put($cacheKey, $accessToken, $expiresIn - 60);
-                    return $accessToken;
-                }
-
-                Log::warning('Token DNS fallback failed: IPv4 forcing', [
-                    'status' => $ipv4TokenResponse->status(),
-                    'body' => substr($ipv4TokenResponse->body(), 0, 200)
-                ]);
-
-            } catch (\Exception $e) {
-                Log::warning('Token DNS fallback exception: IPv4 forcing', [
-                    'error' => $e->getMessage()
-                ]);
-            }
-
-            // All token fallback methods failed
-            Log::error('All DNS fallback mechanisms failed for Amadeus token API');
-            return null;
-
         } catch (\Exception $e) {
-            Log::error("Amadeus Auth Exception: " . $e->getMessage());
+            Log::error('Amadeus Auth Exception: ' . $e->getMessage());
             return null;
         }
     }
@@ -320,44 +227,24 @@ class AmadeusHotelService
         // Step 1: Get Hotel IDs for the city
         $hotelListResponse = Http::withHeaders([
             'Authorization' => 'Bearer ' . $token,
-        ])->retry(3, 100)->withOptions([
-            'verify' => false, // TEMPORARY: Skip SSL verification for local testing
-            'timeout' => 30,
+        ])->retry(2, 200, throw: false)->withOptions(HttpClientOptions::secure([
+            'timeout'         => 30,
             'connect_timeout' => 15,
-            'curl' => [
-                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4, // Force IPv4
-            ],
-        ])->get($endpoint . '/v1/reference-data/locations/hotels/by-city', [
+        ]))->get($endpoint . '/v1/reference-data/locations/hotels/by-city', [
             'cityCode' => $cityCode,
         ]);
 
-        // Check for DNS resolution errors in hotel list response
         if (!$hotelListResponse->successful()) {
-            $responseBody = $hotelListResponse->body();
-            $statusCode = $hotelListResponse->status();
-
-            // Check if this is a DNS resolution failure
-            if ($statusCode === 0 || strpos($responseBody, 'Could not resolve host') !== false ||
-                strpos($responseBody, 'DNS resolution failed') !== false ||
-                strpos($responseBody, 'Name resolution failure') !== false) {
-
-                Log::warning('DNS resolution failed for Amadeus hotel list API, attempting fallback mechanisms', [
-                    'endpoint' => $endpoint,
-                    'status' => $statusCode,
-                    'response_body' => substr($responseBody, 0, 200)
-                ]);
-
-                goto hotel_list_dns_fallback;
-            }
-
             Log::error('Failed to get hotel list for city', [
                 'cityCode' => $cityCode,
-                'status' => $statusCode
+                'status'   => $hotelListResponse->status(),
+                'body'     => substr($hotelListResponse->body(), 0, 300),
             ]);
             return ['data' => []];
         }
 
         $hotelData = $hotelListResponse->json();
+
         if (!isset($hotelData['data']) || empty($hotelData['data'])) {
             Log::warning('No hotels found for city', ['cityCode' => $cityCode]);
             return ['data' => []];
@@ -371,102 +258,6 @@ class AmadeusHotelService
             return ['data' => []];
         }
 
-        goto skip_hotel_list_fallback;
-
-        // Hotel List DNS Fallback Mechanisms
-        hotel_list_dns_fallback:
-
-        // Method 1: Try with direct IP resolution for hotel list
-        try {
-            Log::info('Attempting hotel list DNS fallback: Direct IP resolution');
-
-            $ipHotelListResponse = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $token,
-            ])->withOptions([
-                'verify' => false,
-                'timeout' => 60,
-                'connect_timeout' => 30,
-                'curl' => [
-                    CURLOPT_RESOLVE => ['test.api.amadeus.com:443:18.192.38.254'],
-                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                    CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                ],
-            ])->get($endpoint . '/v1/reference-data/locations/hotels/by-city', [
-                'cityCode' => $cityCode,
-            ]);
-
-            if ($ipHotelListResponse->successful()) {
-                Log::info('Hotel list DNS fallback successful: Direct IP resolution worked');
-                $hotelData = $ipHotelListResponse->json();
-                goto process_hotel_data;
-            }
-
-            Log::warning('Hotel list DNS fallback failed: Direct IP resolution', [
-                'status' => $ipHotelListResponse->status(),
-                'body' => substr($ipHotelListResponse->body(), 0, 200)
-            ]);
-
-        } catch (\Exception $e) {
-            Log::warning('Hotel list DNS fallback exception: Direct IP resolution', [
-                'error' => $e->getMessage()
-            ]);
-        }
-
-        // Method 2: Try with IPv4 forcing for hotel list
-        try {
-            Log::info('Attempting hotel list DNS fallback: IPv4 forcing');
-
-            $ipv4HotelListResponse = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $token,
-            ])->withOptions([
-                'verify' => false,
-                'timeout' => 60,
-                'connect_timeout' => 30,
-                'curl' => [
-                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                    CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                    CURLOPT_DNS_USE_GLOBAL_CACHE => false,
-                ],
-            ])->get($endpoint . '/v1/reference-data/locations/hotels/by-city', [
-                'cityCode' => $cityCode,
-            ]);
-
-            if ($ipv4HotelListResponse->successful()) {
-                Log::info('Hotel list DNS fallback successful: IPv4 forcing worked');
-                $hotelData = $ipv4HotelListResponse->json();
-                goto process_hotel_data;
-            }
-
-            Log::warning('Hotel list DNS fallback failed: IPv4 forcing', [
-                'status' => $ipv4HotelListResponse->status(),
-                'body' => substr($ipv4HotelListResponse->body(), 0, 200)
-            ]);
-
-        } catch (\Exception $e) {
-            Log::warning('Hotel list DNS fallback exception: IPv4 forcing', [
-                'error' => $e->getMessage()
-            ]);
-        }
-
-        // All hotel list fallback methods failed
-        Log::error('All DNS fallback mechanisms failed for Amadeus hotel list API');
-        return ['data' => []];
-
-        process_hotel_data:
-        if (!isset($hotelData['data']) || empty($hotelData['data'])) {
-            Log::warning('No hotels found for city after fallback', ['cityCode' => $cityCode]);
-            return ['data' => []];
-        }
-
-        // Take up to 20 hotel IDs
-        $hotelIds = collect($hotelData['data'])->pluck('hotelId')->take(20)->toArray();
-
-        if (empty($hotelIds)) {
-            Log::warning('No hotel IDs extracted from response after fallback', ['cityCode' => $cityCode]);
-            return ['data' => []];
-        }
-
-        skip_hotel_list_fallback:
 
         // Store hotel list data for fallback in case offers API fails
         $hotelListData = $hotelData['data'] ?? [];
@@ -487,170 +278,49 @@ class AmadeusHotelService
             $searchParams['roomQuantity'] = $params['rooms'];
         }
 
-        // Note: Don't use retry() here as 400 errors shouldn't be retried
-        // and we want to handle them gracefully for fallback
+        // No retry() here: a 400 from this endpoint usually means "no
+        // availability for these dates", which is handled below.
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $token,
-        ])->withOptions([
-            'verify' => false, // TEMPORARY: Skip SSL verification for local testing
-            'timeout' => 30,
+        ])->withOptions(HttpClientOptions::secure([
+            'timeout'         => 30,
             'connect_timeout' => 15,
-            'curl' => [
-                CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4, // Force IPv4
-            ],
-        ])->get($endpoint . '/v3/shopping/hotel-offers', $searchParams);
+        ]))->get($endpoint . '/v3/shopping/hotel-offers', $searchParams);
 
-        // Check for DNS resolution errors in response body
         if (!$response->successful()) {
             $responseBody = $response->body();
-            $statusCode = $response->status();
+            $statusCode   = $response->status();
 
-            // Check if this is a DNS resolution failure
-            if ($statusCode === 0 || strpos($responseBody, 'Could not resolve host') !== false ||
-                strpos($responseBody, 'DNS resolution failed') !== false ||
-                strpos($responseBody, 'Name resolution failure') !== false) {
-
-                Log::warning('DNS resolution failed for Amadeus API, attempting fallback mechanisms', [
-                    'endpoint' => $endpoint,
-                    'status' => $statusCode,
-                    'response_body' => substr($responseBody, 0, 200)
-                ]);
-
-                goto dns_fallback;
-            }
-
-            // Handle "no availability" errors gracefully - return hotel list without prices
+            // Handle "no availability" errors gracefully - return the hotel
+            // list without prices instead of failing the whole search.
             if ($statusCode === 400) {
                 $errorData = json_decode($responseBody, true);
                 $errorCode = $errorData['errors'][0]['code'] ?? null;
-                
-                // Error codes that indicate "no availability" but hotels exist
-                // 3494: ROOM OR RATE NOT AVAILABLE OR RESTRICTED
-                // 1257: PROVIDER_TIMEOUT - temporary issue
+
+                // 3494: room or rate not available / restricted
+                // 1257: provider timeout (temporary)
+                // 477:  invalid property code
                 $noAvailabilityCodes = [3494, 1257, 477];
-                
+
                 if (in_array($errorCode, $noAvailabilityCodes) && !empty($hotelListData)) {
                     Log::info('Amadeus offers not available for dates, returning hotel list without prices', [
-                        'cityCode' => $cityCode,
-                        'errorCode' => $errorCode,
-                        'hotelCount' => count($hotelListData)
+                        'cityCode'   => $cityCode,
+                        'errorCode'  => $errorCode,
+                        'hotelCount' => count($hotelListData),
                     ]);
-                    
-                    // Return hotel list data formatted as basic hotel info (without offers/prices)
+
                     return $this->formatHotelListAsFallback($hotelListData, $params);
                 }
             }
 
-            throw new \Exception('Amadeus API v3 request failed: ' . $statusCode . ' - ' . $responseBody);
+            if ($statusCode === 0) {
+                Log::error('Amadeus offers request could not connect. Check DNS and TLS from the server; set CURL_CA_BUNDLE if the CA store is stale.');
+            }
+
+            throw new \Exception('Amadeus API v3 request failed: ' . $statusCode . ' - ' . substr($responseBody, 0, 500));
         }
 
         return $response->json();
-
-        // DNS Fallback Mechanisms
-        dns_fallback:
-
-        // Method 1: Try with direct IP resolution
-        try {
-            Log::info('Attempting DNS fallback: Direct IP resolution');
-
-            $ipResponse = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $token,
-            ])->withOptions([
-                'verify' => false,
-                'timeout' => 60,
-                'connect_timeout' => 30,
-                'curl' => [
-                    CURLOPT_RESOLVE => ['test.api.amadeus.com:443:18.192.38.254'],
-                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                    CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                ],
-            ])->get($endpoint . '/v3/shopping/hotel-offers', $searchParams);
-
-            if ($ipResponse->successful()) {
-                Log::info('DNS fallback successful: Direct IP resolution worked');
-                return $ipResponse->json();
-            }
-
-            Log::warning('DNS fallback failed: Direct IP resolution', [
-                'status' => $ipResponse->status(),
-                'body' => substr($ipResponse->body(), 0, 200)
-            ]);
-
-        } catch (\Exception $e) {
-            Log::warning('DNS fallback exception: Direct IP resolution', [
-                'error' => $e->getMessage()
-            ]);
-        }
-
-        // Method 2: Try with IPv4 forcing and DNS cache bypass
-        try {
-            Log::info('Attempting DNS fallback: IPv4 forcing with DNS cache bypass');
-
-            $ipv4Response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $token,
-            ])->withOptions([
-                'verify' => false,
-                'timeout' => 60,
-                'connect_timeout' => 30,
-                'curl' => [
-                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                    CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                    CURLOPT_DNS_USE_GLOBAL_CACHE => false,
-                ],
-            ])->get($endpoint . '/v3/shopping/hotel-offers', $searchParams);
-
-            if ($ipv4Response->successful()) {
-                Log::info('DNS fallback successful: IPv4 forcing worked');
-                return $ipv4Response->json();
-            }
-
-            Log::warning('DNS fallback failed: IPv4 forcing', [
-                'status' => $ipv4Response->status(),
-                'body' => substr($ipv4Response->body(), 0, 200)
-            ]);
-
-        } catch (\Exception $e) {
-            Log::warning('DNS fallback exception: IPv4 forcing', [
-                'error' => $e->getMessage()
-            ]);
-        }
-
-        // Method 3: Try with different DNS servers (if available)
-        try {
-            Log::info('Attempting DNS fallback: Alternative DNS approach');
-
-            $altResponse = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $token,
-            ])->withOptions([
-                'verify' => false,
-                'timeout' => 60,
-                'connect_timeout' => 30,
-                'curl' => [
-                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-                    CURLOPT_DNS_CACHE_TIMEOUT => 0,
-                    CURLOPT_DNS_SERVERS => '8.8.8.8,8.8.4.4', // Google DNS
-                ],
-            ])->get($endpoint . '/v3/shopping/hotel-offers', $searchParams);
-
-            if ($altResponse->successful()) {
-                Log::info('DNS fallback successful: Alternative DNS worked');
-                return $altResponse->json();
-            }
-
-            Log::warning('DNS fallback failed: Alternative DNS', [
-                'status' => $altResponse->status(),
-                'body' => substr($altResponse->body(), 0, 200)
-            ]);
-
-        } catch (\Exception $e) {
-            Log::warning('DNS fallback exception: Alternative DNS', [
-                'error' => $e->getMessage()
-            ]);
-        }
-
-        // All fallback methods failed
-        Log::error('All DNS fallback mechanisms failed for Amadeus API');
-        throw new \Exception('DNS resolution failed for Amadeus API after trying all fallback methods');
     }
 
     /**
@@ -997,7 +667,7 @@ class AmadeusHotelService
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token,
             ])->retry(3, 100)->withOptions([
-                'verify' => false, // TEMPORARY: Skip SSL verification for local testing
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 30,
                 'connect_timeout' => 15,
             ])->post($endpoint . '/v1/booking/hotel-bookings', $payload);
@@ -1126,7 +796,7 @@ class AmadeusHotelService
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $token,
             ])->retry(3, 100)->withOptions([
-                'verify' => false, // TEMPORARY: Skip SSL verification for local testing
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 30,
                 'connect_timeout' => 15,
             ])->get($endpoint . '/v1/reference-data/locations', [
@@ -1419,7 +1089,7 @@ class AmadeusHotelService
                 }
 
                 $response = Http::withOptions([
-                    'verify' => false,
+                    'verify' => HttpClientOptions::verify(),
                     'timeout' => 10,
                 ])->get('https://api.unsplash.com/search/photos', [
                     'query' => $searchQuery,
@@ -1575,7 +1245,7 @@ class AmadeusHotelService
             // Step 1: Find the place using Text Search
             $searchUrl = 'https://maps.googleapis.com/maps/api/place/textsearch/json';
             $searchResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 10,
             ])->get($searchUrl, [
                 'query' => $searchQuery,
@@ -1609,7 +1279,7 @@ class AmadeusHotelService
                 // Step 2: Get Place Details for more photos
                 $detailsUrl = 'https://maps.googleapis.com/maps/api/place/details/json';
                 $detailsResponse = Http::withOptions([
-                    'verify' => false,
+                    'verify' => HttpClientOptions::verify(),
                     'timeout' => 10,
                 ])->get($detailsUrl, [
                     'place_id' => $placeId,

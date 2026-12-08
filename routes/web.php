@@ -99,7 +99,7 @@ Route::post('/debug/flights/echo', function (Request $request) {
         'received' => $request->all(),
         'headers' => $request->headers->all()
     ]);
-})->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+})->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
 
 // DEBUG: Test seat map API endpoints
 Route::get('/debug/seat-map-test', [App\Http\Controllers\FlightController::class, 'testSeatMapApi'])->name('debug.seat-map-test');
@@ -1570,15 +1570,27 @@ Route::middleware('auth')->group(function () {
 });
 }); // Close Admin Service Management Routes
 
-// Deals routes
+// Deals routes (public)
+// NOTE: /deals/search and /deals/create must be declared BEFORE the {id}
+// wildcard, otherwise they are swallowed by the show route.
 Route::get('/deals', [App\Http\Controllers\DealController::class, 'index'])->name('deals.index');
-Route::get('/deals/{id}', [App\Http\Controllers\DealController::class, 'show'])->name('deals.show');
 Route::get('/deals/search', [App\Http\Controllers\DealController::class, 'search'])->name('deals.search');
-Route::post('/deals', [App\Http\Controllers\DealController::class, 'store'])->name('deals.store');
-Route::get('/deals/create', [App\Http\Controllers\DealController::class, 'create'])->name('deals.create');
-Route::get('/deals/{id}/edit', [App\Http\Controllers\DealController::class, 'edit'])->name('deals.edit');
-Route::put('/deals/{id}', [App\Http\Controllers\DealController::class, 'update'])->name('deals.update');
-Route::delete('/deals/{id}', [App\Http\Controllers\DealController::class, 'destroy'])->name('deals.destroy');
+Route::get('/deals/{id}', [App\Http\Controllers\DealController::class, 'show'])
+    ->whereNumber('id')
+    ->name('deals.show');
+
+// Deal management (admin only)
+Route::middleware(['auth', 'admin'])->prefix('admin/deals')->name('admin.deals.')->group(function () {
+    Route::get('/', [App\Http\Controllers\DealController::class, 'manage'])->name('index');
+    Route::get('/create', [App\Http\Controllers\DealController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\DealController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [App\Http\Controllers\DealController::class, 'edit'])
+        ->whereNumber('id')->name('edit');
+    Route::put('/{id}', [App\Http\Controllers\DealController::class, 'update'])
+        ->whereNumber('id')->name('update');
+    Route::delete('/{id}', [App\Http\Controllers\DealController::class, 'destroy'])
+        ->whereNumber('id')->name('destroy');
+});
 
 Route::get('/support-fixes', function () {
     return view('support-fixes');
@@ -1641,6 +1653,34 @@ Route::get('/events/{event:slug}', [App\Http\Controllers\EventController::class,
 Route::get('/ticket/{ref}', [App\Http\Controllers\EventBookingController::class, 'publicTicket'])->name('events.ticket.public');
 Route::get('/ticket/{ref}/download', [App\Http\Controllers\EventBookingController::class, 'publicDownload'])->name('events.ticket.public.download');
 
+// ── Awards: nominations + paid voting ─────────────────────────────
+// Categories hang off an event, so a gala is just an event with awards.
+Route::prefix('events/{event:slug}/awards')->name('awards.')->group(function () {
+    Route::get('/', [App\Http\Controllers\AwardController::class, 'index'])->name('index');
+
+    // Nomination flow
+    Route::get('/{category}/nominate', [App\Http\Controllers\AwardController::class, 'createNomination'])->name('nominate');
+    Route::post('/{category}/nominate', [App\Http\Controllers\AwardController::class, 'storeNomination'])
+        ->middleware('throttle:10,1')
+        ->name('nominate.store');
+
+    // Category ballot
+    Route::get('/{category}', [App\Http\Controllers\AwardController::class, 'show'])->name('category');
+    Route::post('/{category}/vote', [App\Http\Controllers\AwardVoteController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('vote.store');
+});
+
+// Award payment status + callbacks (refs are unguessable, no auth needed)
+Route::get('/awards/payment/{ref}', [App\Http\Controllers\AwardVoteController::class, 'pending'])->name('awards.payment.pending');
+Route::get('/awards/payment/{ref}/status', [App\Http\Controllers\AwardVoteController::class, 'status'])->name('awards.payment.status');
+Route::get('/awards/payment/card/success/{ref}', [App\Http\Controllers\AwardVoteController::class, 'cardSuccess'])->name('awards.payment.card.success');
+Route::get('/awards/payment/card/cancel/{ref}', [App\Http\Controllers\AwardVoteController::class, 'cardCancel'])->name('awards.payment.card.cancel');
+
+Route::post('/payments/awards/mpesa/callback', [App\Http\Controllers\AwardVoteController::class, 'mpesaCallback'])
+    ->name('awards.payment.mpesa.callback')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
+
 // Checkout (guest + auth)
 Route::get('/events/{event:slug}/checkout', [App\Http\Controllers\EventBookingController::class, 'checkout'])->name('events.checkout');
 Route::post('/events/{event:slug}/checkout', [App\Http\Controllers\EventBookingController::class, 'store'])->name('events.checkout.store');
@@ -1660,19 +1700,19 @@ Route::middleware('auth')->group(function () {
 // Payment callbacks (no CSRF — external webhooks)
 Route::post('/payments/events/mpesa/callback', [App\Http\Controllers\EventPaymentController::class, 'mpesaCallback'])
     ->name('events.payment.mpesa.callback')
-    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
 
 Route::post('/payments/events/jenga/callback', [App\Http\Controllers\EventPaymentController::class, 'jengaCallback'])
     ->name('events.payment.jenga.callback')
-    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
 
 Route::post('/payments/events/card/callback', [App\Http\Controllers\EventPaymentController::class, 'cardCallback'])
     ->name('events.payment.card.callback')
-    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
 
 Route::match(['get', 'post'], '/payments/events/pesapal/callback', [App\Http\Controllers\EventPaymentController::class, 'pesapalCallback'])
     ->name('events.payment.pesapal.callback')
-    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
 
 // Admin event management
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.events.')->group(function () {
@@ -1722,6 +1762,25 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.events.')->gr
     Route::get('/events/{event}/generic-tickets/{ticket}/pdf', [App\Http\Controllers\Admin\AdminGenericTicketController::class, 'downloadPdf'])->name('generic-tickets.downloadPdf');
     Route::get('/events/{event}/generic-tickets/{ticket}/pdf-multi', [App\Http\Controllers\Admin\AdminGenericTicketController::class, 'downloadMultiPdf'])->name('generic-tickets.downloadMultiPdf');
     Route::get('/events/{event}/generic-tickets/export', [App\Http\Controllers\Admin\AdminGenericTicketController::class, 'export'])->name('generic-tickets.export');
+});
+
+// Awards management
+Route::middleware(['auth', 'admin'])->prefix('admin/awards')->name('admin.awards.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Admin\AdminAwardController::class, 'index'])->name('index');
+
+    Route::post('/categories', [App\Http\Controllers\Admin\AdminAwardController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{category:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'destroy'])->name('categories.destroy');
+
+    Route::get('/categories/{category:id}/nominees', [App\Http\Controllers\Admin\AdminAwardController::class, 'nominees'])->name('nominees');
+    Route::get('/categories/{category:id}/export', [App\Http\Controllers\Admin\AdminAwardController::class, 'exportVotes'])->name('votes.export');
+    Route::post('/categories/{category:id}/packages', [App\Http\Controllers\Admin\AdminAwardController::class, 'storePackage'])->name('packages.store');
+
+    Route::post('/nominees/{nominee:id}/approve', [App\Http\Controllers\Admin\AdminAwardController::class, 'approve'])->name('nominees.approve');
+    Route::post('/nominees/{nominee:id}/reject', [App\Http\Controllers\Admin\AdminAwardController::class, 'reject'])->name('nominees.reject');
+    Route::delete('/nominees/{nominee:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'destroyNominee'])->name('nominees.destroy');
+
+    Route::delete('/packages/{package:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'destroyPackage'])->name('packages.destroy');
 });
 
 // ── Public gate check-in (signed URL, no login required) ──────────────────

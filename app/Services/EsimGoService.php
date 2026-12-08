@@ -15,8 +15,8 @@ class EsimGoService
 
     public function __construct()
     {
-        $this->apiKey = config('services.esim_go.api_key');
-        $this->baseUrl = config('services.esim_go.base_url', 'https://api.esim-go.com/v2.4');
+        $this->apiKey = (string) config('services.esim_go.api_key', '');
+        $this->baseUrl = (string) config('services.esim_go.base_url', 'https://api.esim-go.com/v2.4');
     }
 
     /**

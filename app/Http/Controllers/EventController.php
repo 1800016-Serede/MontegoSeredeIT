@@ -34,7 +34,7 @@ class EventController extends Controller
 
         $events     = $query->paginate(12)->withQueryString();
         $totalCount = Event::active()->count();
-        $categories = ['all', 'sports', 'travel', 'music', 'networking', 'corporate'];
+        $categories = ['all', 'sports', 'travel', 'music', 'networking', 'corporate', 'awards'];
 
         return view('events.index', compact('events', 'totalCount', 'categories'));
     }
@@ -48,7 +48,10 @@ class EventController extends Controller
             abort(404);
         }
 
-        $event->load(['ticketTiers' => fn ($q) => $q->active()]);
+        $event->load([
+            'ticketTiers'     => fn ($q) => $q->active(),
+            'awardCategories' => fn ($q) => $q->where('is_active', true),
+        ]);
 
         return view('events.show', compact('event'));
     }

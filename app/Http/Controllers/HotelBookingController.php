@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\HttpClientOptions;
 use Illuminate\Http\Request;
 use App\Models\{Hotel, Review, Faq, Booking, HotelCityCode, Promotion, UserPromotion};
 use App\Services\{HybridHotelService, AmadeusHotelService};
@@ -167,7 +168,7 @@ class HotelBookingController extends Controller
         // Use free IP geolocation API
         try {
             $response = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 5,
             ])->get("http://ip-api.com/json/{$ip}");
             
@@ -206,7 +207,7 @@ class HotelBookingController extends Controller
         try {
             $apiKey = config('services.google.places.api_key');
             if ($apiKey) {
-                $response = Http::withOptions(['verify' => false, 'timeout' => 5])
+                $response = Http::withOptions(['verify' => HttpClientOptions::verify(), 'timeout' => 5])
                     ->get('https://maps.googleapis.com/maps/api/geocode/json', [
                         'latlng' => "$latitude,$longitude",
                         'key' => $apiKey,
@@ -1085,7 +1086,7 @@ class HotelBookingController extends Controller
             $searchUrl = 'https://maps.googleapis.com/maps/api/place/textsearch/json';
             
             $searchResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 10,
             ])->get($searchUrl, [
                 'query' => $searchQuery,
@@ -1190,7 +1191,7 @@ class HotelBookingController extends Controller
             $searchUrl = 'https://maps.googleapis.com/maps/api/place/textsearch/json';
             
             $searchResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 10,
             ])->get($searchUrl, [
                 'query' => $searchQuery,
@@ -1212,7 +1213,7 @@ class HotelBookingController extends Controller
                 // Fallback: search for any luxury hotel in the city
                 $fallbackQuery = "luxury hotel $cityName $country";
                 $searchResponse = Http::withOptions([
-                    'verify' => false,
+                    'verify' => HttpClientOptions::verify(),
                     'timeout' => 10,
                 ])->get($searchUrl, [
                     'query' => $fallbackQuery,

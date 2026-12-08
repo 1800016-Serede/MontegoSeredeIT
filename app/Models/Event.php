@@ -95,6 +95,19 @@ class Event extends Model
         return $this->hasMany(GenericTicket::class);
     }
 
+    /**
+     * Awards categories attached to this event (gala / awards nights).
+     */
+    public function awardCategories(): HasMany
+    {
+        return $this->hasMany(AwardCategory::class)->orderBy('sort_order')->orderBy('name');
+    }
+
+    public function hasAwards(): bool
+    {
+        return $this->awardCategories()->where('is_active', true)->exists();
+    }
+
     // -------------------------------------------------------
     // Accessors / helpers
     // -------------------------------------------------------
@@ -157,6 +170,7 @@ class Event extends Model
             'music'       => '🎵',
             'networking'  => '🤝',
             'corporate'   => '💼',
+            'awards'      => '🏆',
             default       => '🎟️',
         };
     }

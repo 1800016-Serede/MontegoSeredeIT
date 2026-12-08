@@ -33,15 +33,15 @@ class JengaService
 
     public function __construct()
     {
-        $this->apiKey         = $this->getSetting('api_key',         env('JENGA_API_KEY', ''));
-        $this->merchantCode   = $this->getSetting('merchant_code',   env('JENGA_MERCHANT_CODE', ''));
-        $this->consumerSecret = $this->getSetting('consumer_secret', env('JENGA_CONSUMER_SECRET', ''));
-        $this->privateKey     = $this->getSetting('private_key',     env('JENGA_PRIVATE_KEY', ''));
-        $this->accountNumber  = $this->getSetting('account_number',  env('JENGA_ACCOUNT_NUMBER', ''));
-        $this->merchantName   = $this->getSetting('merchant_name',   env('JENGA_MERCHANT_NAME', 'Miles Montego Vacations'));
-        $this->environment    = $this->getSetting('environment',    env('JENGA_ENVIRONMENT', 'sandbox'));
-        $this->currency       = $this->getSetting('currency',        env('JENGA_CURRENCY', 'KES'));
-        $this->countryCode    = $this->getSetting('country_code',    env('JENGA_COUNTRY_CODE', 'KE'));
+        $this->apiKey         = (string) $this->getSetting('api_key',         env('JENGA_API_KEY', ''));
+        $this->merchantCode   = (string) $this->getSetting('merchant_code',   env('JENGA_MERCHANT_CODE', ''));
+        $this->consumerSecret = (string) $this->getSetting('consumer_secret', env('JENGA_CONSUMER_SECRET', ''));
+        $this->privateKey     = (string) $this->getSetting('private_key',     env('JENGA_PRIVATE_KEY', ''));
+        $this->accountNumber  = (string) $this->getSetting('account_number',  env('JENGA_ACCOUNT_NUMBER', ''));
+        $this->merchantName   = (string) $this->getSetting('merchant_name',   env('JENGA_MERCHANT_NAME', 'Miles Montego Vacations'));
+        $this->environment    = (string) $this->getSetting('environment',    env('JENGA_ENVIRONMENT', 'sandbox'));
+        $this->currency       = (string) $this->getSetting('currency',        env('JENGA_CURRENCY', 'KES'));
+        $this->countryCode    = (string) $this->getSetting('country_code',    env('JENGA_COUNTRY_CODE', 'KE'));
 
         $this->baseUrl = $this->environment === 'production'
             ? self::PRODUCTION_URL

@@ -537,6 +537,30 @@ body { font-family: var(--ff-body); background: var(--mm-bg); color: var(--mm-te
                 </div>
                 @endif
 
+                @if($event->awardCategories->isNotEmpty())
+                <div class="info-card">
+                    <h5><i class="isax isax-cup"></i> Awards &amp; Voting</h5>
+                    <p style="color:var(--mm-sub);font-size:.92rem;margin-bottom:14px;">
+                        This event hosts {{ $event->awardCategories->count() }} award
+                        {{ \Illuminate\Support\Str::plural('category', $event->awardCategories->count()) }}.
+                        Nominate someone or vote for your favourite.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach($event->awardCategories as $awardCategory)
+                            <a href="{{ route('awards.category', ['event' => $event->slug, 'category' => $awardCategory->slug]) }}"
+                               class="badge"
+                               style="background:var(--mm-teal-lt);color:var(--mm-teal);font-weight:600;text-decoration:none;padding:8px 14px;border-radius:50px;">
+                                {{ $awardCategory->name }}
+                            </a>
+                        @endforeach
+                    </div>
+                    <a href="{{ route('awards.index', $event) }}"
+                       style="color:var(--mm-teal);font-weight:600;font-size:.92rem;text-decoration:none;">
+                        Open the awards ballot →
+                    </a>
+                </div>
+                @endif
+
                 <!-- Ticket Tiers -->
                 <div class="info-card">
                     <h5><i class="isax isax-ticket-1"></i> Select Your Ticket</h5>
