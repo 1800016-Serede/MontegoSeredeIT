@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\HttpClientOptions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -73,7 +74,7 @@ class GooglePlacesService
             }
 
             $searchResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 15,
             ])->get($searchUrl, $searchParams);
 
@@ -103,7 +104,7 @@ class GooglePlacesService
             // Step 2: Get detailed place information
             $detailsUrl = 'https://maps.googleapis.com/maps/api/place/details/json';
             $detailsResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 15,
             ])->get($detailsUrl, [
                 'place_id' => $placeId,
@@ -167,7 +168,7 @@ class GooglePlacesService
         try {
             $url = 'https://maps.googleapis.com/maps/api/place/nearbysearch/json';
             $response = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 15,
             ])->get($url, [
                 'location' => "{$lat},{$lng}",

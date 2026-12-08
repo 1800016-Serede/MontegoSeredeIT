@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\HttpClientOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -278,7 +279,7 @@ class HomeController extends Controller
             $searchUrl = 'https://maps.googleapis.com/maps/api/place/textsearch/json';
             
             $searchResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 10,
             ])->get($searchUrl, [
                 'query' => $searchQuery,
@@ -1503,7 +1504,7 @@ class HomeController extends Controller
             $searchUrl = 'https://maps.googleapis.com/maps/api/place/textsearch/json';
             
             $searchResponse = Http::withOptions([
-                'verify' => false,
+                'verify' => HttpClientOptions::verify(),
                 'timeout' => 10,
             ])->get($searchUrl, [
                 'query' => $searchQuery,
