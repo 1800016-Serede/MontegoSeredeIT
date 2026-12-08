@@ -609,8 +609,13 @@ class HomeController extends Controller
         try {
             $userIp = request()->ip();
             $deals = $this->dealsService->getDealsForUser($userIp, 16);
-            
-            if (!empty($deals)) {
+
+            // Count explicitly: an object is never "empty" to empty(), so an
+            // empty collection used to short-circuit the fallbacks below and
+            // the homepage deals strip rendered with nothing in it.
+            $hasDeals = $deals instanceof \Countable ? count($deals) > 0 : !empty($deals);
+
+            if ($hasDeals) {
                 return $deals;
             }
         } catch (\Exception $e) {
