@@ -1,0 +1,386 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Mail\EventTicketConfirmation;
+use App\Models\EventBooking;
+use App\Services\EventTicketService;
+use App\Services\PesapalService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class EventPaymentController extends Controller
+{
+    public function __construct(
+        protected EventTicketService $ticketService,
+        protected \App\Services\JengaService $jengaService,
+        protected PesapalService $pesapalService,
+    ) {}
+
+    // -------------------------------------------------------
+    // POST /payments/events/mpesa/callback
+    // Daraja sends this after STK push completes
+    // -------------------------------------------------------
+    public function mpesaCallback(Request $request)
+    {
+        $payload = $request->all();
+
+        Log::info('M-Pesa event callback received', $payload);
+
+        $this->ticketService->logPayment(
+            null, null, 'mpesa', 'inbound', 'callback',
+            [], $payload
+        );
+
+        try {
+            $body = $payload['Body']['stkCallback'] ?? null;
+            $code = $body['ResultCode'] ?? -1;
+            $checkoutId = $body['CheckoutRequestID'] ?? null;
+            $ref  = null;
+
+            // Extract booking ref from AccountReference in metadata
+            $items = $body['CallbackMetadata']['Item'] ?? [];
+            foreach ($items as $item) {
+                if ($item['Name'] === 'AccountReference') {
+                    $ref = $item['Value'] ?? null;
+                }
+            }
+
+            if (!$ref) {
+                if ($checkoutId) {
+                    $booking = EventBooking::where('payment_reference', $checkoutId)->first();
+                    $ref     = $booking?->booking_ref;
+                }
+            }
+
+            if (!$ref) {
+                Log::warning('M-Pesa event callback: could not identify booking', $payload);
+                return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+            }
+
+            $booking = EventBooking::where('booking_ref', $ref)->first();
+
+            if (!$booking) {
+                Log::warning('M-Pesa event callback: booking not found', ['ref' => $ref]);
+                return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+            }
+
+            $transactionId = null;
+            $amount = null;
+            foreach ($items as $item) {
+                if ($item['Name'] === 'MpesaReceiptNumber') {
+                    $transactionId = $item['Value'] ?? null;
+                }
+                if ($item['Name'] === 'Amount') {
+                    $amount = $item['Value'] ?? null;
+                }
+            }
+
+            $this->ticketService->logPayment(
+                $booking->id,
+                $booking->booking_ref,
+                'mpesa',
+                'inbound',
+                'callback',
+                [],
+                $payload,
+                $transactionId,
+                $code === 0 ? 'success' : 'failed'
+            );
+
+            if ($code === 0) {
+                $this->ticketService->confirmBooking($booking, $checkoutId ?? $ref, [
+                    'payment_status'       => 'paid',
+                    'mpesa_receipt_number'  => $transactionId,
+                    'mpesa_amount'          => $amount,
+                    'payment_method'        => 'mpesa',
+                    'mpesa_checkout_id'    => $checkoutId,
+                ]);
+                $this->sendConfirmationEmail($booking);
+            } else {
+                $booking->update([
+                    'payment_status'       => 'failed',
+                    'notes'                => trim(($booking->notes ? $booking->notes . "\n" : '') . 'M-Pesa payment failed: ' . ($body['ResultDesc'] ?? '')),
+                ]);
+                $this->ticketService->cancelBooking($booking, 'M-Pesa payment failed: ' . ($body['ResultDesc'] ?? ''));
+            }
+        } catch (\Throwable $e) {
+            Log::error('M-Pesa event callback processing error', ['error' => $e->getMessage()]);
+        }
+
+        return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+    }
+
+    // -------------------------------------------------------
+    // POST /payments/events/jenga/callback
+    // -------------------------------------------------------
+    public function jengaCallback(Request $request)
+    {
+        $payload   = $request->all();
+        $signature = $request->header('Signature', '');
+
+        Log::info('Jenga event callback received', $payload);
+
+        $this->ticketService->logPayment(
+            null, null, 'equity', 'inbound', 'callback',
+            [], $payload
+        );
+
+        try {
+            if (!$this->jengaService->verifyCallback($payload, $signature)) {
+                Log::warning('Jenga callback signature verification failed', $payload);
+                return response()->json(['status' => 'rejected'], 400);
+            }
+
+            $ref           = $payload['transactionReference'] ?? $payload['reference'] ?? $payload['orderReference'] ?? null;
+            $transactionId = $payload['telcoReference'] ?? $payload['transactionReference'] ?? null;
+            $code          = $payload['code'] ?? null;
+
+            if (!$ref) {
+                Log::warning('Jenga callback: missing reference', $payload);
+                return response()->json(['status' => 'ok']);
+            }
+
+            $booking = EventBooking::where('payment_reference', $ref)
+                ->orWhere('booking_ref', $ref)
+                ->first();
+
+            if (!$booking) {
+                Log::warning('Jenga callback: booking not found', ['ref' => $ref]);
+                return response()->json(['status' => 'ok']);
+            }
+
+            $this->ticketService->logPayment(
+                $booking->id, $booking->booking_ref,
+                'equity', 'inbound', 'callback',
+                [], $payload, $transactionId, (string) $code
+            );
+
+            $successCodes = [2, 3, 4];
+            $failedCodes  = [1, 5, 6, 7];
+
+            if (in_array($code, $successCodes, true)) {
+                $this->ticketService->confirmBooking($booking, $transactionId ?? $ref);
+                $this->sendConfirmationEmail($booking);
+            } elseif (in_array($code, $failedCodes, true)) {
+                $this->ticketService->cancelBooking($booking,
+                    'Jenga payment failed: ' . ($payload['message'] ?? 'code ' . $code));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Jenga event callback error', ['error' => $e->getMessage()]);
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    // -------------------------------------------------------
+    // POST /payments/events/card/callback
+    // -------------------------------------------------------
+    public function cardCallback(Request $request)
+    {
+        $payload = $request->all();
+
+        Log::info('Card event callback received', $payload);
+
+        $this->ticketService->logPayment(
+            null, null, 'card', 'inbound', 'callback',
+            [], $payload
+        );
+
+        try {
+            $ref    = $payload['tx_ref'] ?? $payload['reference'] ?? null;
+            $status = strtolower($payload['status'] ?? '');
+
+            if (!$ref) {
+                return response()->json(['status' => 'ok']);
+            }
+
+            $booking = EventBooking::where('booking_ref', $ref)
+                ->orWhere('payment_reference', $ref)
+                ->first();
+
+            if (!$booking) {
+                return response()->json(['status' => 'ok']);
+            }
+
+            if (in_array($status, ['successful', 'success', 'completed'])) {
+                $this->ticketService->confirmBooking($booking, $payload['flw_ref'] ?? $ref);
+                $this->sendConfirmationEmail($booking);
+            } elseif (in_array($status, ['failed', 'cancelled'])) {
+                $this->ticketService->cancelBooking($booking, 'Card payment failed');
+            }
+        } catch (\Throwable $e) {
+            Log::error('Card event callback error', ['error' => $e->getMessage()]);
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    // -------------------------------------------------------
+    // GET /payments/events/pesapal/callback
+    //
+    // Pesapal v3 redirects the user here after payment.
+    // Query string: OrderTrackingId, OrderMerchantReference, OrderNotificationType
+    // -------------------------------------------------------
+    public function pesapalCallback(Request $request)
+    {
+        $orderTrackingId = $request->query('OrderTrackingId');
+        $merchantRef     = $request->query('OrderMerchantReference');
+
+        Log::info('Pesapal event callback received', $request->query());
+
+        $this->ticketService->logPayment(
+            null, null, 'pesapal', 'inbound', 'callback',
+            [], $request->query()
+        );
+
+        if (empty($orderTrackingId) || empty($merchantRef)) {
+            Log::warning('Pesapal callback: missing OrderTrackingId or OrderMerchantReference', $request->query());
+            return redirect()->route('events.index')
+                ->withErrors(['payment' => 'Invalid payment callback received.']);
+        }
+
+        try {
+            // Verify with Pesapal — never trust the redirect alone
+            $status    = $this->pesapalService->getTransactionStatus($orderTrackingId);
+            $completed = $this->pesapalService->isCompleted($status);
+
+            Log::info('Pesapal transaction status', [
+                'merchant_ref'      => $merchantRef,
+                'order_tracking_id' => $orderTrackingId,
+                'status'            => $status['payment_status_description'] ?? null,
+                'completed'         => $completed,
+            ]);
+
+            $booking = EventBooking::where('booking_ref', $merchantRef)
+                ->orWhere('payment_reference', $merchantRef)
+                ->first();
+
+            if (!$booking) {
+                Log::warning('Pesapal callback: booking not found', ['merchant_ref' => $merchantRef]);
+                return redirect()->route('events.index')
+                    ->withErrors(['payment' => 'Booking not found for this payment.']);
+            }
+
+            $this->ticketService->logPayment(
+                $booking->id,
+                $booking->booking_ref,
+                'pesapal',
+                'inbound',
+                'callback',
+                [],
+                $status,
+                $orderTrackingId,
+                $status['payment_status_description'] ?? 'unknown'
+            );
+
+            if ($completed) {
+                $this->ticketService->confirmBooking($booking, $orderTrackingId);
+                $this->sendConfirmationEmail($booking);
+
+                return redirect()->route('booking.confirmation', ['ref' => $booking->booking_ref])
+                    ->with('success', 'Payment successful! Your booking is confirmed.');
+            }
+
+            $this->ticketService->cancelBooking(
+                $booking,
+                'Pesapal payment not completed: ' . ($status['payment_status_description'] ?? 'unknown')
+            );
+
+            return redirect()->route('events.show', $booking->event_id)
+                ->withErrors(['payment' => 'Payment was not completed. Please try again.']);
+
+        } catch (\Throwable $e) {
+            Log::error('Pesapal event callback error', ['error' => $e->getMessage()]);
+
+            return redirect()->route('events.index')
+                ->withErrors(['payment' => 'Could not verify payment. Please contact support.']);
+        }
+    }
+
+    // -------------------------------------------------------
+    // GET /payments/events/pesapal/ipn
+    //
+    // Pesapal hits this server-to-server for every payment event.
+    // Must return plain "OK" with HTTP 200 — no redirects.
+    // -------------------------------------------------------
+    public function pesapalIpn(Request $request)
+    {
+        $orderTrackingId = $request->query('orderTrackingId');
+        $merchantRef     = $request->query('orderMerchantReference');
+
+        Log::info('Pesapal IPN received', $request->query());
+
+        if (empty($orderTrackingId)) {
+            Log::warning('Pesapal IPN: missing orderTrackingId');
+            return response('MISSING_TRACKING_ID', 400);
+        }
+
+        try {
+            $status    = $this->pesapalService->getTransactionStatus($orderTrackingId);
+            $completed = $this->pesapalService->isCompleted($status);
+
+            Log::info('Pesapal IPN status resolved', [
+                'merchant_ref'      => $merchantRef,
+                'order_tracking_id' => $orderTrackingId,
+                'completed'         => $completed,
+                'status'            => $status['payment_status_description'] ?? null,
+            ]);
+
+            if (empty($merchantRef)) {
+                Log::warning('Pesapal IPN: missing orderMerchantReference');
+                return response('OK', 200);
+            }
+
+            $booking = EventBooking::where('booking_ref', $merchantRef)
+                ->orWhere('payment_reference', $merchantRef)
+                ->first();
+
+            if (!$booking) {
+                Log::warning('Pesapal IPN: booking not found', ['merchant_ref' => $merchantRef]);
+                return response('OK', 200);
+            }
+
+            $this->ticketService->logPayment(
+                $booking->id,
+                $booking->booking_ref,
+                'pesapal',
+                'inbound',
+                'ipn',
+                [],
+                $status,
+                $orderTrackingId,
+                $status['payment_status_description'] ?? 'unknown'
+            );
+
+            // Idempotent — only act if not already confirmed
+            if ($completed && $booking->payment_status !== 'paid') {
+                $this->ticketService->confirmBooking($booking, $orderTrackingId);
+                $this->sendConfirmationEmail($booking);
+            }
+
+        } catch (\Throwable $e) {
+            Log::error('Pesapal IPN processing error', ['error' => $e->getMessage()]);
+            // Return 200 anyway — Pesapal will retry on non-200, causing duplicate processing
+        }
+
+        return response('OK', 200);
+    }
+
+    // -------------------------------------------------------
+    // Helper: send confirmation email
+    // -------------------------------------------------------
+    protected function sendConfirmationEmail(EventBooking $booking): void
+    {
+        try {
+            $booking->load('event', 'ticketTier');
+            Mail::to($booking->email)->queue(new EventTicketConfirmation($booking));
+        } catch (\Throwable $e) {
+            Log::error('Failed to send event ticket email', [
+                'booking_ref' => $booking->booking_ref,
+                'error'       => $e->getMessage(),
+            ]);
+        }
+    }
+}

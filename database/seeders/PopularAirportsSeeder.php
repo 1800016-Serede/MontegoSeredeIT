@@ -1,0 +1,206 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use App\Models\Airport;
+
+class PopularAirportsSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $popularAirports = [
+            [
+                'name' => 'Heathrow Airport',
+                'city' => 'London',
+                'country' => 'United Kingdom',
+                'iata' => 'LHR',
+                'icao' => 'EGLL',
+                'latitude' => 51.4700,
+                'longitude' => -0.4543,
+                'timezone' => 'Europe/London',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'John F. Kennedy International Airport',
+                'city' => 'New York',
+                'country' => 'United States',
+                'iata' => 'JFK',
+                'icao' => 'KJFK',
+                'latitude' => 40.6413,
+                'longitude' => -73.7781,
+                'timezone' => 'America/New_York',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Charles de Gaulle Airport',
+                'city' => 'Paris',
+                'country' => 'France',
+                'iata' => 'CDG',
+                'icao' => 'LFPG',
+                'latitude' => 49.0097,
+                'longitude' => 2.5479,
+                'timezone' => 'Europe/Paris',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Dubai International Airport',
+                'city' => 'Dubai',
+                'country' => 'United Arab Emirates',
+                'iata' => 'DXB',
+                'icao' => 'OMDB',
+                'latitude' => 25.2532,
+                'longitude' => 55.3657,
+                'timezone' => 'Asia/Dubai',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Jomo Kenyatta International Airport',
+                'city' => 'Nairobi',
+                'country' => 'Kenya',
+                'iata' => 'NBO',
+                'icao' => 'HKJK',
+                'latitude' => -1.3192,
+                'longitude' => 36.9260,
+                'timezone' => 'Africa/Nairobi',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Amsterdam Schiphol Airport',
+                'city' => 'Amsterdam',
+                'country' => 'Netherlands',
+                'iata' => 'AMS',
+                'icao' => 'EHAM',
+                'latitude' => 52.3081,
+                'longitude' => 4.7639,
+                'timezone' => 'Europe/Amsterdam',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Frankfurt Airport',
+                'city' => 'Frankfurt',
+                'country' => 'Germany',
+                'iata' => 'FRA',
+                'icao' => 'EDDF',
+                'latitude' => 50.0379,
+                'longitude' => 8.5622,
+                'timezone' => 'Europe/Berlin',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Singapore Changi Airport',
+                'city' => 'Singapore',
+                'country' => 'Singapore',
+                'iata' => 'SIN',
+                'icao' => 'WSSS',
+                'latitude' => 1.3644,
+                'longitude' => 103.9915,
+                'timezone' => 'Asia/Singapore',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Los Angeles International Airport',
+                'city' => 'Los Angeles',
+                'country' => 'United States',
+                'iata' => 'LAX',
+                'icao' => 'KLAX',
+                'latitude' => 33.9416,
+                'longitude' => -118.4085,
+                'timezone' => 'America/Los_Angeles',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Haneda Airport',
+                'city' => 'Tokyo',
+                'country' => 'Japan',
+                'iata' => 'HND',
+                'icao' => 'RJTT',
+                'latitude' => 35.5494,
+                'longitude' => 139.7798,
+                'timezone' => 'Asia/Tokyo',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Sydney Airport',
+                'city' => 'Sydney',
+                'country' => 'Australia',
+                'iata' => 'SYD',
+                'icao' => 'YSSY',
+                'latitude' => -33.9461,
+                'longitude' => 151.1772,
+                'timezone' => 'Australia/Sydney',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Hong Kong International Airport',
+                'city' => 'Hong Kong',
+                'country' => 'Hong Kong',
+                'iata' => 'HKG',
+                'icao' => 'VHHH',
+                'latitude' => 22.3080,
+                'longitude' => 113.9185,
+                'timezone' => 'Asia/Hong_Kong',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Beijing Capital International Airport',
+                'city' => 'Beijing',
+                'country' => 'China',
+                'iata' => 'PEK',
+                'icao' => 'ZBAA',
+                'latitude' => 40.0801,
+                'longitude' => 116.6031,
+                'timezone' => 'Asia/Shanghai',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Adolfo Suárez Madrid–Barajas Airport',
+                'city' => 'Madrid',
+                'country' => 'Spain',
+                'iata' => 'MAD',
+                'icao' => 'LEMD',
+                'latitude' => 40.4749,
+                'longitude' => -3.5630,
+                'timezone' => 'Europe/Madrid',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+            [
+                'name' => 'Istanbul Airport',
+                'city' => 'Istanbul',
+                'country' => 'Turkey',
+                'iata' => 'IST',
+                'icao' => 'LTFM',
+                'latitude' => 41.2753,
+                'longitude' => 28.7519,
+                'timezone' => 'Europe/Istanbul',
+                'is_active' => true,
+                'is_popular' => true,
+            ],
+        ];
+
+        foreach ($popularAirports as $airportData) {
+            Airport::updateOrCreate(
+                ['iata' => $airportData['iata']],
+                $airportData
+            );
+        }
+    }
+}

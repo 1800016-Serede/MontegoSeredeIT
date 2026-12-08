@@ -1,0 +1,76 @@
+.deals-section {
+  min-height: 160px;
+  width: 100%;
+  overflow: hidden;
+  margin: 15px auto 0;
+}
+.deals-carousel-wrapper {
+  position: relative;
+  max-width: 640px;
+  white-space: nowrap;
+  margin: 0 auto;
+}
+.deals-carousel {
+  position: relative;
+  font-size: 0;
+  list-style: none;
+  white-space: nowrap;
+  width: 100%;
+  overflow: auto;
+  padding: 0;
+  transform: none;
+}
+.deals-carousel > li {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: top;
+  width: auto;
+}
+.deal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 220px;
+  gap: 16px;
+  width: 100%;
+}
+.deal-card {
+  position: relative;
+  background: #222;
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 200px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+.deal-card a {
+  position: absolute;
+  color: #f1f5f9;
+  display: block;
+  height: 100%;
+  width: 100%;
+  left: 0;
+  top: 0;
+  text-decoration: none;
+}
+.deal-card img {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+.deal-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,0.7) 60%, rgba(0,0,0,0.1) 100%);
+  z-index: 2;
+}
+.deal-content {
+  position: relative;
+  z-index: 3;
+  padding: 20px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
