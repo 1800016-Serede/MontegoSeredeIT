@@ -1776,6 +1776,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin/awards')->name('admin.awards
     Route::delete('/categories/{category:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'destroy'])->name('categories.destroy');
 
     Route::get('/categories/{category:id}/nominees', [App\Http\Controllers\Admin\AdminAwardController::class, 'nominees'])->name('nominees');
+    Route::post('/categories/{category:id}/nominees', [App\Http\Controllers\Admin\AdminAwardController::class, 'storeNominee'])->name('nominees.store');
     Route::get('/categories/{category:id}/export', [App\Http\Controllers\Admin\AdminAwardController::class, 'exportVotes'])->name('votes.export');
     Route::post('/categories/{category:id}/packages', [App\Http\Controllers\Admin\AdminAwardController::class, 'storePackage'])->name('packages.store');
 

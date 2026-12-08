@@ -76,6 +76,46 @@
                         </div>
                     </div>
 
+                    <!-- Add a nominee by hand (shortlist, walk-in entry) -->
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">Add a nominee</h6>
+                            <small class="text-muted">Added nominees are approved straight away and appear on the ballot.</small>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{{ route('admin.awards.nominees.store', $category->id) }}"
+                                  enctype="multipart/form-data" class="row g-3">
+                                @csrf
+                                <div class="col-md-4">
+                                    <label class="form-label">Name *</label>
+                                    <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
+                                    @error('name')<div class="text-danger small">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Organisation</label>
+                                    <input type="text" name="organisation" class="form-control" value="{{ old('organisation') }}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Role / title</label>
+                                    <input type="text" name="role_title" class="form-control" value="{{ old('role_title') }}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Bio</label>
+                                    <textarea name="bio" class="form-control" rows="2" maxlength="2000">{{ old('bio') }}</textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Photo <small class="text-muted">(max 4MB)</small></label>
+                                    <input type="file" name="image" class="form-control" accept="image/*">
+                                </div>
+                                <div class="col-12 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Add nominee
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
                     <!-- Nominees -->
                     <div class="card mb-4">
                         <div class="card-header d-flex justify-content-between align-items-center">

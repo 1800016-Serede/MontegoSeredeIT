@@ -27,6 +27,7 @@ class Event extends Model
         'what_to_expect',
         'is_active',
         'is_featured',
+        'has_awards',
         'created_by',
     ];
 
@@ -37,6 +38,7 @@ class Event extends Model
         'what_to_expect' => 'array',
         'is_active'      => 'boolean',
         'is_featured'    => 'boolean',
+        'has_awards'     => 'boolean',
     ];
 
     // -------------------------------------------------------

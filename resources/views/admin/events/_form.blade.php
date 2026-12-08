@@ -123,3 +123,46 @@
         </div>
     </div>
 </div>
+
+<div class="card mb-4">
+    <div class="card-header fw-semibold d-flex align-items-center justify-content-between">
+        <span>Awards &amp; Voting</span>
+        <span class="badge bg-light text-dark fw-normal">Optional</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="has_awards" value="1" id="hasAwards"
+                           {{ old('has_awards', $event?->has_awards) ? 'checked' : '' }}>
+                    <label class="form-check-label" for="hasAwards">
+                        This is a voting event (awards with categories, nominees and a ballot)
+                    </label>
+                </div>
+                <p class="text-muted small mb-0 mt-2">
+                    Turn this on for award shows. You then add categories and nominees in
+                    <strong>Admin → Awards</strong>, and the public event page shows the ballot so people can
+                    nominate and vote. Leave it off for ordinary ticketed events.
+                </p>
+            </div>
+            <div class="col-md-4">
+                @if($event?->has_awards)
+                    <div class="d-grid gap-2">
+                        <a href="{{ route('admin.awards.index', ['event_id' => $event->id]) }}"
+                           class="btn btn-primary btn-sm">
+                            <i class="isax isax-cup me-1"></i> Manage categories &amp; nominees
+                        </a>
+                        <a href="{{ route('events.show', $event->slug) }}#awards" target="_blank"
+                           class="btn btn-outline-secondary btn-sm">
+                            View public page
+                        </a>
+                    </div>
+                @else
+                    <p class="text-muted small mb-0">
+                        Save the event first, then the awards screen opens for it.
+                    </p>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>

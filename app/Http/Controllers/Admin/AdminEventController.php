@@ -51,6 +51,7 @@ class AdminEventController extends Controller
             'organiser_email'   => 'nullable|email',
             'is_active'         => 'boolean',
             'is_featured'       => 'boolean',
+            'has_awards'        => 'boolean',
             'what_to_expect'    => 'nullable|string',
             'thumbnail'         => 'nullable|image|max:4096',
             'banner'            => 'nullable|image|max:8192',
@@ -72,8 +73,14 @@ class AdminEventController extends Controller
         $data['created_by'] = auth()->id();
         $data['is_active']  = $request->boolean('is_active', true);
         $data['is_featured'] = $request->boolean('is_featured', false);
+        $data['has_awards'] = $request->boolean('has_awards', false);
 
         $event = Event::create($data);
+
+        if ($event->has_awards) {
+            return redirect()->route('admin.awards.index', ['event_id' => $event->id])
+                ->with('success', 'Awards event created. Add the categories and nominees people will vote on.');
+        }
 
         return redirect()->route('admin.events.tiers', $event)
             ->with('success', 'Event created. Now add ticket tiers.');
@@ -101,6 +108,7 @@ class AdminEventController extends Controller
             'organiser_email'   => 'nullable|email',
             'is_active'         => 'boolean',
             'is_featured'       => 'boolean',
+            'has_awards'        => 'boolean',
             'what_to_expect'    => 'nullable|string',
             'thumbnail'         => 'nullable|image|max:4096',
             'banner'            => 'nullable|image|max:8192',
@@ -121,6 +129,7 @@ class AdminEventController extends Controller
 
         $data['is_active']   = $request->boolean('is_active', true);
         $data['is_featured'] = $request->boolean('is_featured', false);
+        $data['has_awards']  = $request->boolean('has_awards', false);
 
         $event->update($data);
 

@@ -129,6 +129,49 @@ class AdminAwardController extends Controller
     /**
      * POST /admin/awards/nominees/{nominee}/approve
      */
+    /**
+     * POST /admin/awards/categories/{category}/nominees
+     *
+     * Admins add shortlisted nominees directly; they are approved on creation
+     * so they appear on the public ballot without going through the queue.
+     */
+    public function storeNominee(Request $request, AwardCategory $category)
+    {
+        $data = $request->validate([
+            'name'         => 'required|string|max:255',
+            'organisation' => 'nullable|string|max:255',
+            'role_title'   => 'nullable|string|max:255',
+            'bio'          => 'nullable|string|max:2000',
+            'image'        => 'nullable|image|max:4096',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('awards/nominees', 'public');
+        }
+
+        $nominee = AwardNominee::create([
+            'award_category_id' => $category->id,
+            'event_id'          => $category->event_id,
+            'name'              => $data['name'],
+            'slug'              => AwardNominee::generateUniqueSlug($data['name'], $category->id),
+            'organisation'      => $data['organisation'] ?? null,
+            'role_title'        => $data['role_title'] ?? null,
+            'bio'               => $data['bio'] ?? null,
+            'image'             => $data['image'] ?? null,
+            'status'            => 'approved',
+            'approved_at'       => now(),
+        ]);
+
+        Log::info('Award nominee added by admin', [
+            'nominee'  => $nominee->id,
+            'category' => $category->id,
+            'admin'    => auth()->id(),
+        ]);
+
+        return redirect()->route('admin.awards.nominees', $category->id)
+            ->with('success', '"' . $nominee->name . '" added to ' . $category->name . '.');
+    }
+
     public function approve(AwardNominee $nominee)
     {
         $nominee->update([
