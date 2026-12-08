@@ -4,6 +4,16 @@ use App\Models\Setting;
 ?>
 @extends('layout.mainlayout')
 
+@section('meta_description', 'Compare live flight, hotel, car and tour fares across 3,000+ destinations, then book in one place. Miles Montego: travel booking without the runaround.')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ URL::asset('build/css/home-hero.css') }}">
+@endpush
+
+@push('scripts')
+    <script src="{{ URL::asset('build/js/home-hero.js') }}" defer></script>
+@endpush
+
 <!-- Swiper CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.css" />
 <!-- Swiper JS -->
@@ -16,43 +26,102 @@ use App\Models\Setting;
     ========================= -->
 
     <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="banner-slider banner-sec owl-carousel">
-            @php
-                $sliders = json_decode(App\Models\Setting::getValue('homepage_sliders', '[]'), true);
-                // If no sliders are configured, use default images
-                if (empty($sliders)) {
-                    $sliders = [
-                        'build/img/banner/banner-01.jpg',
-                        'build/img/banner/banner-02.jpg',
-                        'build/img/banner/banner-03.jpg',
-                        'build/img/banner/banner-04.jpg'
-                    ];
-                }
-            @endphp
-            @foreach($sliders as $slider)
-                @if($slider)
-                <div class="slider-img">
-                    @if(pathinfo($slider, PATHINFO_EXTENSION) === 'mp4')
-                        <video autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover;">
-                            <source src="{{ asset('storage/' . $slider) }}" type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
-                    @else
-                        <img src="{{ asset('storage/' . $slider) }}" alt="Banner Image">
-                    @endif
-                </div>
-                @endif
-            @endforeach
+    @php
+        $heroSliders = json_decode(\App\Models\Setting::getValue('homepage_sliders', '[]'), true) ?: [];
+        $heroSliders = array_values(array_filter($heroSliders));
+        $heroMedia   = $heroSliders[0] ?? null;
+        $heroBoard   = collect($deals ?? [])
+            ->filter(fn ($deal) => !empty($deal['destination']))
+            ->take(6);
+        $heroStats   = $statistics ?? [];
+    @endphp
+
+    <section class="hero-section mm-hero" aria-labelledby="mm-hero-title">
+        <div class="mm-hero__media">
+            @if ($heroMedia && pathinfo($heroMedia, PATHINFO_EXTENSION) === 'mp4')
+                <video autoplay muted loop playsinline aria-hidden="true">
+                    <source src="{{ asset('storage/' . $heroMedia) }}" type="video/mp4">
+                </video>
+            @elseif ($heroMedia)
+                <img src="{{ asset('storage/' . $heroMedia) }}" alt="" aria-hidden="true"
+                     fetchpriority="high" decoding="async" onerror="this.remove()">
+            @endif
+            <div class="mm-hero__scrim"></div>
         </div>
+
         <div class="container">
             <div class="hero-content">
                 <div class="row align-items-center">
-                    <div class="col-md-12 mx-auto wow fadeInUp" data-wow-delay="0.3s">
-                        <div class="banner-content mx-auto">
-                            <h1 class="text-white display-5 mb-2">{!! Setting::getValue('slider_title', 'Explore More: Save 25%+ this') !!} {{ date('F') }}</h1>
-                            <h6 class="text-light mx-auto">{!! Setting::getValue('slider_description', 'Discover flights, hotels, tours & unforgettable experiences worldwide.') !!}</h6>
+                    {{-- No wow/fadeInUp here: wow.js leaves the block invisible if
+                         its script fails, which would hide the whole hero. --}}
+                    <div class="col-md-12 mx-auto">
+
+                        <div class="mm-hero__inner">
+                            <div class="mm-hero__copy">
+                                <p class="mm-hero__eyebrow">
+                                    <span class="mm-dot"></span>
+                                    {{ now()->format('F Y') }} fares
+                                </p>
+
+                                <h1 class="mm-hero__title" id="mm-hero-title">{!! \App\Models\Setting::getValue('slider_title', 'Explore More: Save 25%+ this') !!} <em>{{ now()->format('F') }}</em></h1>
+
+                                <p class="mm-hero__lede">{!! \App\Models\Setting::getValue('slider_description', 'Discover flights, hotels, tours & unforgettable experiences worldwide.') !!}</p>
+
+                                <ul class="mm-hero__stats">
+                                    <li>
+                                        <strong>{{ number_format((int) ($heroStats['destinations_worldwide'] ?? 3000)) }}+</strong>
+                                        Destinations
+                                    </li>
+                                    <li>
+                                        <strong>{{ number_format((int) ($heroStats['booking_completed'] ?? 0)) }}+</strong>
+                                        Trips booked
+                                    </li>
+                                    <li>
+                                        <strong>{{ number_format((int) ($heroStats['clients_globally'] ?? 0)) }}+</strong>
+                                        Travellers
+                                    </li>
+                                    <li>
+                                        <strong>{{ number_format((int) ($heroStats['providers_registered'] ?? 0)) }}</strong>
+                                        Suppliers
+                                    </li>
+                                </ul>
+                            </div>
+
+                            @if ($heroBoard->isNotEmpty())
+                                <div class="mm-board" data-mm-board aria-label="Live fares">
+                                    <div class="mm-board__head">
+                                        <span>Live departures</span>
+                                        <span class="mm-board__live">Fares</span>
+                                    </div>
+
+                                    <ul class="mm-board__rows" data-mm-board-rows>
+                                        @foreach ($heroBoard as $deal)
+                                            <li>
+                                                <a class="mm-board__row" href="{{ $deal['url'] ?? url('/deals') }}">
+                                                    <span class="mm-board__code">{{ $deal['to_code'] ?? '---' }}</span>
+                                                    <span class="mm-board__city">
+                                                        {{ $deal['destination'] }}
+                                                        @if (!empty($deal['country']))
+                                                            <small>{{ $deal['country'] }}</small>
+                                                        @endif
+                                                    </span>
+                                                    <span class="mm-board__price">
+                                                        {{ $deal['currency'] ?? 'USD' }} {{ number_format((float) ($deal['price'] ?? 0)) }}
+                                                        <small>from</small>
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+
+                                    <p class="mm-board__foot">
+                                        Fares move as suppliers publish them.
+                                        <a href="{{ route('deals.index') }}">See every deal</a>
+                                    </p>
+                                </div>
+                            @endif
                         </div>
+
                         <!-- Tabs moved outside the form card to reduce height -->
                         <ul class="nav search-tabs mb-2">
                             <li>
@@ -1373,8 +1442,17 @@ use App\Models\Setting;
                                                 $image = asset('storage/' . ltrim($image, '/'));
                                             }
 
+                                            // Inline SVG placeholder: no external host to depend on,
+                                            // and it can also back the onerror fallback below.
+                                            $placeholder = 'data:image/svg+xml;charset=utf-8,' . rawurlencode(
+                                                '<svg xmlns="http://www.w3.org/2000/svg" width="310" height="310">'
+                                                . '<rect width="310" height="310" fill="#eef1f5"/>'
+                                                . '<text x="155" y="160" font-family="sans-serif" font-size="18" fill="#8a94a6" text-anchor="middle">Miles Montego</text>'
+                                                . '</svg>'
+                                            );
+
                                             if (!$image) {
-                                                $image = 'https://via.placeholder.com/310x310?text=Deal';
+                                                $image = $placeholder;
                                             }
 
                                             if (!$url) {
@@ -1394,7 +1472,8 @@ use App\Models\Setting;
                                                      alt="{{ $destination ?: 'Destination' }}"
                                                      class="deal-image"
                                                      loading="lazy"
-                                                     decoding="async">
+                                                     decoding="async"
+                                                     onerror="this.onerror=null;this.src='{{ $placeholder }}';">
                                                 <div class="cover"></div>
                                                 <div class="tile-content">
                                                     @if(!empty($country))

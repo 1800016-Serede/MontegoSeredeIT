@@ -1,0 +1,400 @@
+/* ==========================================================================
+   Homepage hero
+   A departure-board hero for Miles Montego: editorial headline on the left,
+   a live split-flap board on the right, the booking widget underneath.
+
+   Scoped entirely under .mm-hero so nothing else on the site is affected.
+   ========================================================================== */
+
+.mm-hero {
+  --mm-ink: #0c1424;
+  --mm-ink-soft: #16203324;
+  --mm-paper: #f6efe4;
+  --mm-accent: #cf3425;
+  --mm-accent-soft: #f4b8ae;
+  --mm-board: #131a26;
+  --mm-board-line: #24303f;
+  --mm-board-text: #f4ede0;
+  --mm-board-muted: #93a0b4;
+
+  position: relative;
+  height: auto;
+  min-height: 640px;
+  padding: 108px 0 64px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--mm-ink);
+}
+
+/* Media layer ------------------------------------------------------------- */
+
+.mm-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 120% at 15% 10%, #1b2740 0%, #0c1424 55%, #080e18 100%);
+}
+
+.mm-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.55;
+}
+
+.mm-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 14, 24, 0.82) 0%, rgba(8, 14, 24, 0.55) 42%, rgba(8, 14, 24, 0.9) 100%),
+    linear-gradient(90deg, rgba(8, 14, 24, 0.85) 0%, rgba(8, 14, 24, 0.25) 70%);
+}
+
+/* Layout ------------------------------------------------------------------ */
+
+.mm-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+  margin-bottom: 28px;
+}
+
+/* Copy -------------------------------------------------------------------- */
+
+.mm-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid rgba(246, 239, 228, 0.22);
+  border-radius: 999px;
+  background: rgba(246, 239, 228, 0.06);
+  color: var(--mm-paper);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mm-hero__eyebrow .mm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mm-accent);
+  box-shadow: 0 0 0 4px rgba(207, 52, 37, 0.22);
+}
+
+.mm-hero__title {
+  margin: 0 0 16px;
+  color: #ffffff;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.mm-hero__title em {
+  font-style: normal;
+  color: var(--mm-accent-soft);
+  /* Underline that reads as a boarding pass stub */
+  background-image: linear-gradient(90deg, var(--mm-accent) 0%, var(--mm-accent) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 6px;
+  background-position: 0 92%;
+}
+
+.mm-hero__lede {
+  max-width: 46ch;
+  margin: 0 0 26px;
+  color: rgba(246, 239, 228, 0.82);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Stats ------------------------------------------------------------------- */
+
+.mm-hero .mm-hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-hero .mm-hero__stats li {
+  color: rgba(246, 239, 228, 0.68);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mm-hero .mm-hero__stats strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Board ------------------------------------------------------------------- */
+
+.mm-board {
+  position: relative;
+  border-radius: 14px;
+  background: var(--mm-board);
+  box-shadow:
+    0 26px 60px -30px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(246, 239, 228, 0.08);
+  color: var(--mm-board-text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.mm-board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mm-board-line);
+  color: var(--mm-board-muted);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mm-board__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mm-accent-soft);
+}
+
+.mm-board__live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mm-accent);
+  animation: mm-pulse 2.4s ease-in-out infinite;
+}
+
+.mm-board__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-board__row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mm-board-line);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 160ms ease;
+  transform-origin: center top;
+}
+
+.mm-board__row:last-child {
+  border-bottom: 0;
+}
+
+.mm-board__row:hover,
+.mm-board__row:focus-visible {
+  background: rgba(246, 239, 228, 0.06);
+  color: inherit;
+}
+
+.mm-board__code {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.mm-board__city {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mm-board-text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-board__city small {
+  display: block;
+  color: var(--mm-board-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.mm-board__price {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.mm-board__price small {
+  display: block;
+  color: var(--mm-board-muted);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.mm-board__foot {
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--mm-board-line);
+  color: var(--mm-board-muted);
+  font-size: 11px;
+}
+
+.mm-board__foot a {
+  color: var(--mm-accent-soft);
+  text-decoration: none;
+}
+
+.mm-board__foot a:hover {
+  text-decoration: underline;
+}
+
+/* Flip animation, applied by home-hero.js */
+.mm-board__row.is-flipping {
+  animation: mm-flip 520ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes mm-flip {
+  0%   { transform: rotateX(0deg);   opacity: 1; }
+  45%  { transform: rotateX(-88deg); opacity: 0.15; }
+  55%  { transform: rotateX(88deg);  opacity: 0.15; }
+  100% { transform: rotateX(0deg);   opacity: 1; }
+}
+
+@keyframes mm-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+/* Accessibility ----------------------------------------------------------- */
+
+.mm-hero :focus-visible,
+.mm-board__row:focus-visible {
+  outline: 3px solid var(--mm-accent-soft);
+  outline-offset: 2px;
+}
+
+.mm-skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--mm-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 160ms ease;
+}
+
+.mm-skip-link:focus {
+  top: 16px;
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 991.98px) {
+  .mm-hero {
+    padding: 96px 0 48px;
+  }
+
+  .mm-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+
+  .mm-hero__title {
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
+  }
+
+  /* Keep the board from pushing the booking form off the first screen.
+     The rows are anchors inside list items, so target the list item. */
+  .mm-board__rows li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .mm-hero {
+    padding: 88px 0 40px;
+  }
+
+  .mm-hero__stats {
+    gap: 10px 20px;
+  }
+
+  .mm-hero__stats strong {
+    font-size: 18px;
+  }
+
+  .mm-hero__lede {
+    font-size: 15px;
+  }
+
+  .mm-board__row {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .mm-board__rows li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* Motion ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-hero *,
+  .mm-hero *::before,
+  .mm-hero *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .mm-board__row.is-flipping {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Loader safety net
+   The theme loader is a fixed, full screen overlay that only script.js
+   dismisses. If that script fails, the homepage is a blank dark screen. This
+   caps how long the overlay can stay up, with or without JavaScript.
+   ========================================================================== */
+
+#loader-wrapper {
+  animation: mm-loader-dismiss 400ms ease 2500ms forwards;
+}
+
+@keyframes mm-loader-dismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
