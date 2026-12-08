@@ -123,6 +123,30 @@ class AwardCategory extends Model
     // -------------------------------------------------------
     // Windows
     // -------------------------------------------------------
+    /**
+     * The event's dates are the default for every category, so a category only
+     * needs its own dates when it genuinely differs from the rest.
+     */
+    public function effectiveNominationsOpenAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->nominations_open_at ?? $this->event?->awards_nominations_open_at;
+    }
+
+    public function effectiveNominationsCloseAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->nominations_close_at ?? $this->event?->awards_nominations_close_at;
+    }
+
+    public function effectiveVotingOpenAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->voting_open_at ?? $this->event?->awards_voting_open_at;
+    }
+
+    public function effectiveVotingCloseAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->voting_close_at ?? $this->event?->awards_voting_close_at;
+    }
+
     public function nominationsOpen(): bool
     {
         if (!$this->is_active) {
@@ -130,12 +154,14 @@ class AwardCategory extends Model
         }
 
         $now = now();
+        $opens  = $this->effectiveNominationsOpenAt();
+        $closes = $this->effectiveNominationsCloseAt();
 
-        if ($this->nominations_open_at && $now->lt($this->nominations_open_at)) {
+        if ($opens && $now->lt($opens)) {
             return false;
         }
 
-        if ($this->nominations_close_at && $now->gt($this->nominations_close_at)) {
+        if ($closes && $now->gt($closes)) {
             return false;
         }
 
@@ -149,12 +175,14 @@ class AwardCategory extends Model
         }
 
         $now = now();
+        $opens  = $this->effectiveVotingOpenAt();
+        $closes = $this->effectiveVotingCloseAt();
 
-        if ($this->voting_open_at && $now->lt($this->voting_open_at)) {
+        if ($opens && $now->lt($opens)) {
             return false;
         }
 
-        if ($this->voting_close_at && $now->gt($this->voting_close_at)) {
+        if ($closes && $now->gt($closes)) {
             return false;
         }
 
@@ -167,11 +195,14 @@ class AwardCategory extends Model
             return 'Closed';
         }
 
-        if ($this->voting_open_at && now()->lt($this->voting_open_at)) {
-            return 'Opens ' . $this->voting_open_at->format('j M, H:i');
+        $opens  = $this->effectiveVotingOpenAt();
+        $closes = $this->effectiveVotingCloseAt();
+
+        if ($opens && now()->lt($opens)) {
+            return 'Opens ' . $opens->format('j M, H:i');
         }
 
-        if ($this->voting_close_at && now()->gt($this->voting_close_at)) {
+        if ($closes && now()->gt($closes)) {
             return 'Voting closed';
         }
 

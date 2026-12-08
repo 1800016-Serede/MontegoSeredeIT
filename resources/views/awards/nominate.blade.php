@@ -55,9 +55,9 @@ body { background: var(--aw-bg); }
                     </div>
                 @endif
 
-                @if($category->nominations_close_at)
+                @if($category->effectiveNominationsCloseAt())
                     <div class="aw-note mb-3">
-                        Nominations close on {{ $category->nominations_close_at->format('j M Y, H:i') }}.
+                        Nominations close on {{ $category->effectiveNominationsCloseAt()->format('j M Y, H:i') }}.
                         @if($category->requires_nomination_payment)
                             A nomination fee of {{ $category->currency }} {{ number_format((float) $category->nomination_fee, 0) }} applies.
                         @endif

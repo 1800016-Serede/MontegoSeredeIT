@@ -145,6 +145,36 @@
                     nominate and vote. Leave it off for ordinary ticketed events.
                 </p>
             </div>
+
+            <div class="col-12" id="awardsDates" style="{{ old('has_awards', $event?->has_awards) ? '' : 'display:none;' }}">
+                <hr class="my-2">
+                <p class="text-muted small mb-2">
+                    <strong>Nominations and voting dates.</strong> Set them once here. Every category you add
+                    afterwards inherits these dates, so you are never asked again.
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Nominations open</label>
+                        <input type="datetime-local" name="awards_nominations_open_at" class="form-control"
+                               value="{{ old('awards_nominations_open_at', optional($event?->awards_nominations_open_at)->format('Y-m-d\TH:i')) }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Nominations close</label>
+                        <input type="datetime-local" name="awards_nominations_close_at" class="form-control"
+                               value="{{ old('awards_nominations_close_at', optional($event?->awards_nominations_close_at)->format('Y-m-d\TH:i')) }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Voting open</label>
+                        <input type="datetime-local" name="awards_voting_open_at" class="form-control"
+                               value="{{ old('awards_voting_open_at', optional($event?->awards_voting_open_at)->format('Y-m-d\TH:i')) }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Voting close</label>
+                        <input type="datetime-local" name="awards_voting_close_at" class="form-control"
+                               value="{{ old('awards_voting_close_at', optional($event?->awards_voting_close_at)->format('Y-m-d\TH:i')) }}">
+                    </div>
+                </div>
+            </div>
             <div class="col-md-4">
                 @if($event?->has_awards)
                     <div class="d-grid gap-2">
@@ -166,3 +196,18 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+(function () {
+    var toggle = document.getElementById('hasAwards');
+    var box = document.getElementById('awardsDates');
+    if (!toggle || !box) return;
+
+    function sync() { box.style.display = toggle.checked ? '' : 'none'; }
+
+    toggle.addEventListener('change', sync);
+    sync();
+})();
+</script>
+@endpush

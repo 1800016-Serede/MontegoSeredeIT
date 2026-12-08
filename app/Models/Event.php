@@ -28,12 +28,20 @@ class Event extends Model
         'is_active',
         'is_featured',
         'has_awards',
+        'awards_nominations_open_at',
+        'awards_nominations_close_at',
+        'awards_voting_open_at',
+        'awards_voting_close_at',
         'created_by',
     ];
 
     protected $casts = [
         'start_date'     => 'datetime',
         'end_date'       => 'datetime',
+        'awards_nominations_open_at'  => 'datetime',
+        'awards_nominations_close_at' => 'datetime',
+        'awards_voting_open_at'       => 'datetime',
+        'awards_voting_close_at'      => 'datetime',
         'gallery'        => 'array',
         'what_to_expect' => 'array',
         'is_active'      => 'boolean',

@@ -554,10 +554,21 @@ body { font-family: var(--ff-body); background: var(--mm-bg); color: var(--mm-te
                             </a>
                         @endforeach
                     </div>
-                    <a href="{{ route('awards.index', $event) }}"
-                       style="color:var(--mm-teal);font-weight:600;font-size:.92rem;text-decoration:none;">
-                        Open the awards ballot →
-                    </a>
+                    @php
+                        $openNomination = $event->awardCategories->first(fn ($c) => $c->nominationsOpen());
+                    @endphp
+                    <div class="d-flex flex-wrap gap-2">
+                        @if($openNomination)
+                            <a href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $openNomination->slug]) }}"
+                               class="btn btn-primary btn-sm">
+                                <i class="isax isax-user-add me-1"></i> Nominate someone
+                            </a>
+                        @endif
+                        <a href="{{ route('awards.index', $event) }}"
+                           class="btn btn-outline-secondary btn-sm">
+                            Open the awards ballot →
+                        </a>
+                    </div>
                 </div>
                 @elseif($event->has_awards)
                 <div class="info-card" id="awards">

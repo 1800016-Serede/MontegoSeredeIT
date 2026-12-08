@@ -131,6 +131,10 @@
                                 <li class="{{ Request::is('marketplace*') ? 'active' : '' }}">
                                     <a href="{{ route('marketplace') }}">Marketplace</a>
                                 </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
+                                </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
                                     <ul class="submenu mega-submenu">
@@ -386,6 +390,10 @@
                                 <li class="{{ Request::is('tour-grid', 'tour-list', 'tour-map', 'tour-details', 'tour-booking-confirmation', 'add-tour') ? 'active' : ''; }}">
                                     <a href="{{url('tour-grid')}}">{{ __('messages.tours') }}</a>
                                 </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
+                                </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
                                     <ul class="submenu mega-submenu">
@@ -556,6 +564,10 @@
                                 </li>
                                 <li class="{{ Request::is('bus-list', 'edit-bus', 'bus-left-sidebar', 'bus-right-sidebar', 'bus-details', 'bus-booking', 'bus-booking-confirmation', 'add-bus') ? 'active' : ''; }}">
                                     <a href="{{url('bus-list')}}">Bus</a>
+                                </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
                                 </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'faq', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
@@ -768,6 +780,10 @@
                                 </li>
                                 <li class="{{ Request::is('bus-list', 'edit-bus', 'bus-left-sidebar', 'bus-right-sidebar', 'bus-details', 'bus-booking', 'bus-booking-confirmation', 'add-bus') ? 'active' : ''; }}">
                                     <a href="{{url('bus-list')}}">Bus</a>
+                                </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
                                 </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'faq', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
@@ -995,6 +1011,10 @@
                                 </li>
                                 <li class="{{ Request::is('bus-list', 'edit-bus', 'bus-left-sidebar', 'bus-right-sidebar', 'bus-details', 'bus-booking', 'bus-booking-confirmation', 'add-bus') ? 'active' : ''; }}">
                                     <a href="{{url('bus-list')}}">Bus</a>
+                                </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
                                 </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'faq', 'team', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'destination', 'become-an-expert', 'montego-vacations', 'terms-conditions', 'privacy-policy') ? 'active subdrop' : ''; }}">
                                     <a href="#">Explore<i class="fa-solid fa-angle-down"></i></a>
@@ -1394,6 +1414,10 @@
                                 <li class="{{ Request::is('bus-list', 'edit-bus', 'bus-left-sidebar', 'bus-right-sidebar', 'bus-details', 'bus-booking', 'bus-booking-confirmation', 'add-bus') ? 'active' : ''; }}">
                                     <a href="{{url('bus-list')}}">Bus</a>
                                 </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
+                                </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'faq', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
                                     <ul class="submenu mega-submenu">
@@ -1734,6 +1758,10 @@
                                 <li class="{{ Request::is('bus-list', 'edit-bus', 'bus-left-sidebar', 'bus-right-sidebar', 'bus-details', 'bus-booking', 'bus-booking-confirmation', 'add-bus') ? 'active' : ''; }}">
                                     <a href="{{url('bus-list')}}">Bus</a>
                                 </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
+                                </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'faq', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
                                     <ul class="submenu mega-submenu">
@@ -1916,6 +1944,10 @@
                                 </li>
                                 <li class="{{ Request::is('bus-list', 'edit-bus', 'bus-left-sidebar', 'bus-right-sidebar', 'bus-details', 'bus-booking', 'bus-booking-confirmation', 'add-bus') ? 'active' : ''; }}">
                                     <a href="{{url('bus-list')}}">Bus</a>
+                                </li>
+
+                                <li class="{{ Request::is('awards', 'awards/*') ? 'active' : '' }}">
+                                    <a href="{{ route('awards.hub') }}">Awards</a>
                                 </li>
                                 <li class="has-submenu mega-innermenu {{ Request::is('about-us', 'esim', 'testimonial', 'faq', 'pricing-plan', 'team', 'invoices', 'blog-grid', 'blog-list', 'blog-details', 'contact-us', 'booking-confirmation', 'destination', 'dashboard', 'customer-bus-booking', 'customer-flight-booking', 'customer-cruise-booking', 'customer-hotel-booking', 'customer-tour-booking', 'customer-car-booking', 'review', 'chat', 'notification', 'wishlist', 'wallet', 'payment', 'my-profile', 'profile-settings', 'security-settings', 'notification-settings', 'support-fixes', 'integration-settings', 'agent-dashboard', 'agent-listings', 'agent-bus-booking', 'agent-flight-booking', 'agent-hotel-booking', 'agent-tour-booking', 'agent-cruise-booking', 'agent-car-booking', 'agent-enquirers', 'agent-earnings', 'agent-review', 'agent-settings', 'agent-account-settings', 'agent-security-settings', 'agent-plans-settings', 'agent-dashboard', 'terms-conditions', 'privacy-policy', 'login', 'register', 'forgot-password', 'change-password', 'error-404', 'error-500', 'under-maintenance', 'coming-soon', 'index-rtl') ? 'active subdrop' : ''; }}">
                                     <a href="#">{{ __('messages.pages') }}<i class="fa-solid fa-angle-down"></i></a>
