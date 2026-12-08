@@ -60,7 +60,8 @@
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Event <span class="text-danger">*</span></label>
-                                        <select name="event_id" class="form-select" required>
+                                        <select name="event_id" id="awardEventSelect" class="form-select" required
+                                                data-defaults='@json($dateDefaults)'>
                                             <option value="">Select an event</option>
                                             @foreach($events as $event)
                                                 <option value="{{ $event->id }}"
@@ -82,24 +83,34 @@
                                         <textarea name="description" rows="2" class="form-control" maxlength="2000">{{ old('description', $editing->description ?? '') }}</textarea>
                                     </div>
 
+                                    <div class="col-12">
+                                        <div class="alert alert-light border mb-0 py-2 px-3">
+                                            <small class="text-muted">
+                                                <i class="isax isax-calendar me-1"></i>
+                                                Set once on the event, not on every category. These fields are prefilled from the
+                                                event's own dates and only need filling in if this category opens or closes at a
+                                                different time from the rest. Leave them blank to inherit the event's window.
+                                            </small>
+                                        </div>
+                                    </div>
                                     <div class="col-md-3">
-                                        <label class="form-label">Nominations open</label>
-                                        <input type="datetime-local" name="nominations_open_at" class="form-control"
+                                        <label class="form-label">Nominations open <small class="text-muted">(optional)</small></label>
+                                        <input type="datetime-local" name="nominations_open_at" id="nominationsOpen" class="form-control"
                                                value="{{ old('nominations_open_at', optional($editing->nominations_open_at ?? null)->format('Y-m-d\TH:i')) }}">
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label">Nominations close</label>
-                                        <input type="datetime-local" name="nominations_close_at" class="form-control"
+                                        <label class="form-label">Nominations close <small class="text-muted">(optional)</small></label>
+                                        <input type="datetime-local" name="nominations_close_at" id="nominationsClose" class="form-control"
                                                value="{{ old('nominations_close_at', optional($editing->nominations_close_at ?? null)->format('Y-m-d\TH:i')) }}">
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label">Voting open</label>
-                                        <input type="datetime-local" name="voting_open_at" class="form-control"
+                                        <label class="form-label">Voting open <small class="text-muted">(optional)</small></label>
+                                        <input type="datetime-local" name="voting_open_at" id="votingOpen" class="form-control"
                                                value="{{ old('voting_open_at', optional($editing->voting_open_at ?? null)->format('Y-m-d\TH:i')) }}">
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label">Voting close</label>
-                                        <input type="datetime-local" name="voting_close_at" class="form-control"
+                                        <label class="form-label">Voting close <small class="text-muted">(optional)</small></label>
+                                        <input type="datetime-local" name="voting_close_at" id="votingClose" class="form-control"
                                                value="{{ old('voting_close_at', optional($editing->voting_close_at ?? null)->format('Y-m-d\TH:i')) }}">
                                     </div>
 
@@ -244,4 +255,72 @@
         </div>
     </div>
     <!-- /Page Wrapper -->
+@push('scripts')
+<script>
+(function () {
+    var select = document.getElementById('awardEventSelect');
+    if (!select) return;
+
+    var editing = {{ $editing ? 'true' : 'false' }};
+    if (editing) return;
+
+    var defaults = {};
+    try { defaults = JSON.parse(select.getAttribute('data-defaults') || '{}'); } catch (e) { defaults = {}; }
+
+    var fields = {
+        nominations_open_at:  document.getElementById('nominationsOpen'),
+        nominations_close_at: document.getElementById('nominationsClose'),
+        voting_open_at:       document.getElementById('votingOpen'),
+        voting_close_at:      document.getElementById('votingClose')
+    };
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function toInput(d) {
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+             + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function shift(base, days) {
+        var d = new Date(base.getTime());
+        d.setDate(d.getDate() + days);
+        return d;
+    }
+
+    function applyDefaults() {
+        var row = defaults[select.value];
+        if (!row) return;
+
+        var values = {};
+        if (row.nominations_open_at) {
+            values = {
+                nominations_open_at:  row.nominations_open_at,
+                nominations_close_at: row.nominations_close_at,
+                voting_open_at:       row.voting_open_at,
+                voting_close_at:      row.voting_close_at
+            };
+        } else {
+            // First category for this event: open nominations now, close a week
+            // before the event, vote from then until the event starts.
+            var now = new Date();
+            var start = row.event_start ? new Date(row.event_start) : shift(now, 30);
+            var close = shift(start, -7);
+            values = {
+                nominations_open_at:  toInput(now),
+                nominations_close_at: toInput(close),
+                voting_open_at:       toInput(close),
+                voting_close_at:      toInput(start)
+            };
+        }
+
+        Object.keys(fields).forEach(function (key) {
+            if (!fields[key] || !values[key]) return;
+            if (fields[key].value === '') fields[key].value = values[key];
+        });
+    }
+
+    select.addEventListener('change', applyDefaults);
+    if (select.value) applyDefaults();
+})();
+</script>
+@endpush
+
 @endsection

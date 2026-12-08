@@ -28,6 +28,7 @@ body { background: var(--aw-bg); }
     pointer-events: none;
 }
 .aw-hero h1 {
+    color: #fff;
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: clamp(2.2rem, 5vw, 3.6rem);
@@ -35,7 +36,8 @@ body { background: var(--aw-bg); }
     margin-bottom: 14px;
 }
 .aw-hero h1 span { color: var(--aw-accent); }
-.aw-hero p { color: rgba(255,255,255,.72); max-width: 620px; }
+.aw-hero p,
+.aw-hero .aw-lede { color: rgba(255,255,255,.78) !important; max-width: 640px; }
 .aw-pill {
     display: inline-flex; align-items: center; gap: 8px;
     border: 1px solid rgba(255,255,255,.18);
@@ -45,6 +47,39 @@ body { background: var(--aw-bg); }
     color: rgba(255,255,255,.85);
 }
 .aw-pill strong { color: #fff; }
+
+.aw-hero .aw-lede { font-size: 1.02rem; line-height: 1.6; }
+.aw-hero-card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    padding: 18px 20px;
+}
+.aw-hero-row {
+    display: flex; justify-content: space-between; gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.12);
+    font-size: .9rem;
+    color: rgba(255,255,255,.7);
+}
+.aw-hero-row:last-child { border-bottom: 0; }
+.aw-hero-row strong { color: #fff; font-weight: 600; text-align: right; }
+.btn-aw-light {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; color: var(--aw-ink);
+    border-radius: 50px; padding: 12px 24px;
+    font-weight: 600; font-size: .92rem; text-decoration: none;
+    border: 1px solid #fff;
+}
+.btn-aw-light:hover { background: #f1f2f6; color: var(--aw-ink); }
+.btn-aw-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: #fff;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 50px; padding: 12px 24px;
+    font-weight: 600; font-size: .92rem; text-decoration: none;
+}
+.btn-aw-outline:hover { background: rgba(255,255,255,.1); color: #fff; }
 
 .aw-section { padding: 56px 0 72px; }
 .aw-card {
@@ -113,20 +148,59 @@ body { background: var(--aw-bg); }
 <!-- Hero -->
 <section class="aw-hero">
     <div class="container position-relative">
-        <span class="aw-pill"><i class="isax isax-cup"></i> {{ $event->name }} &middot; Awards</span>
-        <h1 class="mt-3">Vote for the <span>best of the year</span></h1>
-        <p class="mb-0">
-            {{ $event->venue }}@if($event->city), {{ $event->city }}@endif
-            &middot; {{ optional($event->start_date)->format('j M Y') }}
-        </p>
-        <p class="mt-2 mb-0">
-            <strong>{{ number_format($totalVotes) }}</strong> votes cast across
-            <strong>{{ $categories->count() }}</strong> categories.
-        </p>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <span class="aw-pill"><i class="isax isax-cup"></i> {{ $event->name }} &middot; Awards</span>
+                <h1 class="mt-3">Awards &amp; voting</h1>
+                <p class="aw-lede mb-4">
+                    Nominate the people and brands doing great work, then vote for your favourites.
+                    Votes are counted live and the leaderboard updates as they come in.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    @if($nominateLink)
+                        <a class="btn-aw-light" href="{{ $nominateLink }}">
+                            <i class="isax isax-user-add"></i> Nominate someone
+                        </a>
+                    @endif
+                    @if($voteLink)
+                        <a class="btn-aw-outline" href="{{ $voteLink }}">
+                            <i class="isax isax-cup"></i> {{ $categories->contains(fn ($c) => $c->votingOpen()) ? 'Vote now' : 'See the ballot' }}
+                        </a>
+                    @endif
+                    <a class="btn-aw-outline" href="#categories">
+                        Browse {{ $categories->count() }} {{ \Illuminate\Support\Str::plural('category', $categories->count()) }}
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="aw-hero-card">
+                    <div class="aw-hero-row">
+                        <span>Nominations</span>
+                        <strong>{{ $nominationWindow }}</strong>
+                    </div>
+                    <div class="aw-hero-row">
+                        <span>Voting</span>
+                        <strong>{{ $votingWindow }}</strong>
+                    </div>
+                    <div class="aw-hero-row">
+                        <span>Categories</span>
+                        <strong>{{ $categories->count() }}</strong>
+                    </div>
+                    <div class="aw-hero-row">
+                        <span>Votes cast</span>
+                        <strong>{{ number_format($totalVotes) }}</strong>
+                    </div>
+                    <div class="aw-hero-row">
+                        <span>Event</span>
+                        <strong>{{ optional($event->start_date)->format('j M Y') }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="aw-section">
+<section class="aw-section" id="categories">
     <div class="container">
         @if(session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>

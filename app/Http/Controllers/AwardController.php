@@ -40,7 +40,58 @@ class AwardController extends Controller
             ->join('award_nominees', 'award_nominees.award_category_id', '=', 'award_categories.id')
             ->sum('award_nominees.votes_count');
 
-        return view('awards.index', compact('event', 'categories', 'totalVotes'));
+        // Straight-line entry points: the first category someone can actually
+        // nominate in or vote in, plus plain-language windows for the hero.
+        $nominateCategory = $categories->first(fn ($c) => $c->nominationsOpen());
+        $voteCategory     = $categories->first(fn ($c) => $c->votingOpen());
+
+        $nominateLink = $nominateCategory
+            ? route('awards.nominate', ['event' => $event->slug, 'category' => $nominateCategory->slug])
+            : null;
+
+        $voteLink = $voteCategory
+            ? route('awards.category', ['event' => $event->slug, 'category' => $voteCategory->slug])
+            : ($categories->first()
+                ? route('awards.category', ['event' => $event->slug, 'category' => $categories->first()->slug])
+                : null);
+
+        $nominationWindow = $this->windowLabel($categories, 'nominations');
+        $votingWindow     = $this->windowLabel($categories, 'voting');
+
+        return view('awards.index', compact(
+            'event', 'categories', 'totalVotes',
+            'nominateLink', 'voteLink', 'nominationWindow', 'votingWindow'
+        ));
+    }
+
+    /**
+     * GET /awards
+     *
+     * Every awards event in one place, so anyone on the site can find the
+     * categories open for nominations or voting without knowing an event URL.
+     */
+    public function hub()
+    {
+        $categories = AwardCategory::query()
+            ->where('is_active', true)
+            ->whereHas('event', fn ($q) => $q->where('is_active', true))
+            ->with(['event', 'approvedNominees' => fn ($q) => $q->limit(3)])
+            ->withCount('approvedNominees')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        $events = $categories->groupBy('event_id')->map(function ($group) {
+            return [
+                'event'      => $group->first()->event,
+                'categories' => $group,
+            ];
+        })->sortByDesc(fn ($row) => optional($row['event']->start_date)->timestamp ?? 0);
+
+        $openNominations = $categories->filter(fn ($c) => $c->nominationsOpen())->count();
+        $openVoting      = $categories->filter(fn ($c) => $c->votingOpen())->count();
+
+        return view('awards.hub', compact('events', 'categories', 'openNominations', 'openVoting'));
     }
 
     /**
@@ -174,6 +225,41 @@ class AwardController extends Controller
     // -------------------------------------------------------
     // Helpers
     // -------------------------------------------------------
+
+    /**
+     * "Open now, closes 14 Dec 00:00" / "Opens 14 Dec 00:00" for a date pair.
+     */
+    protected function windowLabel($categories, string $kind): string
+    {
+        $opens = $categories->map(fn ($c) => $kind === 'nominations'
+                ? $c->effectiveNominationsOpenAt()
+                : $c->effectiveVotingOpenAt())
+            ->filter()->sort()->first();
+
+        $closes = $categories->map(fn ($c) => $kind === 'nominations'
+                ? $c->effectiveNominationsCloseAt()
+                : $c->effectiveVotingCloseAt())
+            ->filter()->sort()->last();
+
+        $now = now();
+
+        if (!$opens && !$closes) {
+            return 'Dates to be announced';
+        }
+
+        if ($opens && $now->lt($opens)) {
+            return 'Opens ' . $opens->format('j M, H:i');
+        }
+
+        if ($closes && $now->gt($closes)) {
+            return 'Closed ' . $closes->format('j M');
+        }
+
+        return $closes
+            ? 'Open now, closes ' . $closes->format('j M, H:i')
+            : 'Open now';
+    }
+
     protected function guardEvent(Event $event): void
     {
         if (!$event->is_active) {

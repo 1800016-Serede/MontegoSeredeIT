@@ -52,6 +52,10 @@ class AdminEventController extends Controller
             'is_active'         => 'boolean',
             'is_featured'       => 'boolean',
             'has_awards'        => 'boolean',
+            'awards_nominations_open_at'  => 'nullable|date',
+            'awards_nominations_close_at' => 'nullable|date|after_or_equal:awards_nominations_open_at',
+            'awards_voting_open_at'       => 'nullable|date',
+            'awards_voting_close_at'      => 'nullable|date|after_or_equal:awards_voting_open_at',
             'what_to_expect'    => 'nullable|string',
             'thumbnail'         => 'nullable|image|max:4096',
             'banner'            => 'nullable|image|max:8192',
@@ -74,6 +78,7 @@ class AdminEventController extends Controller
         $data['is_active']  = $request->boolean('is_active', true);
         $data['is_featured'] = $request->boolean('is_featured', false);
         $data['has_awards'] = $request->boolean('has_awards', false);
+        $data = $this->normaliseAwardsDates($data);
 
         $event = Event::create($data);
 
@@ -84,6 +89,27 @@ class AdminEventController extends Controller
 
         return redirect()->route('admin.events.tiers', $event)
             ->with('success', 'Event created. Now add ticket tiers.');
+    }
+
+
+    /**
+     * Empty date inputs arrive as "" and must be stored as null so a category
+     * can fall back to the event window.
+     */
+    protected function normaliseAwardsDates(array $data): array
+    {
+        foreach ([
+            'awards_nominations_open_at',
+            'awards_nominations_close_at',
+            'awards_voting_open_at',
+            'awards_voting_close_at',
+        ] as $field) {
+            if (array_key_exists($field, $data) && $data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
+
+        return $data;
     }
 
     public function edit(Event $event)
@@ -109,6 +135,10 @@ class AdminEventController extends Controller
             'is_active'         => 'boolean',
             'is_featured'       => 'boolean',
             'has_awards'        => 'boolean',
+            'awards_nominations_open_at'  => 'nullable|date',
+            'awards_nominations_close_at' => 'nullable|date|after_or_equal:awards_nominations_open_at',
+            'awards_voting_open_at'       => 'nullable|date',
+            'awards_voting_close_at'      => 'nullable|date|after_or_equal:awards_voting_open_at',
             'what_to_expect'    => 'nullable|string',
             'thumbnail'         => 'nullable|image|max:4096',
             'banner'            => 'nullable|image|max:8192',
@@ -130,6 +160,7 @@ class AdminEventController extends Controller
         $data['is_active']   = $request->boolean('is_active', true);
         $data['is_featured'] = $request->boolean('is_featured', false);
         $data['has_awards']  = $request->boolean('has_awards', false);
+        $data = $this->normaliseAwardsDates($data);
 
         $event->update($data);
 

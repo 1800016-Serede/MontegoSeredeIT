@@ -35,10 +35,29 @@ class AdminAwardController extends Controller
             ? AwardCategory::find($request->integer('edit'))
             : null;
 
+        $events = Event::orderByDesc('start_date')->get([
+            'id', 'name', 'start_date',
+            'awards_nominations_open_at', 'awards_nominations_close_at',
+            'awards_voting_open_at', 'awards_voting_close_at',
+        ]);
+
+        // The event carries the nomination and voting window, so a new category
+        // is prefilled from it and never has to ask for the same dates again.
+        $dateDefaults = $events->mapWithKeys(function (Event $event) {
+            return [$event->id => [
+                'nominations_open_at'  => optional($event->awards_nominations_open_at)->format('Y-m-d\TH:i'),
+                'nominations_close_at' => optional($event->awards_nominations_close_at)->format('Y-m-d\TH:i'),
+                'voting_open_at'       => optional($event->awards_voting_open_at)->format('Y-m-d\TH:i'),
+                'voting_close_at'      => optional($event->awards_voting_close_at)->format('Y-m-d\TH:i'),
+                'event_start'          => optional($event->start_date)->format('Y-m-d\TH:i'),
+            ]];
+        });
+
         return view('admin.awards.index', [
-            'categories' => $categories,
-            'events'     => Event::orderByDesc('start_date')->get(['id', 'name', 'start_date']),
-            'editing'    => $editing,
+            'categories'    => $categories,
+            'events'        => $events,
+            'editing'       => $editing,
+            'dateDefaults'  => $dateDefaults,
         ]);
     }
 
@@ -284,17 +303,19 @@ class AdminAwardController extends Controller
     // -------------------------------------------------------
     // Helpers
     // -------------------------------------------------------
-    protected function validated(Request $request): array
+    protected function validated(Request $request, bool $requireDates = false): array
     {
+        $dateRule = 'nullable';
+
         $data = $request->validate([
             'event_id'                     => ['required', 'integer', 'exists:events,id'],
             'name'                         => ['required', 'string', 'max:150'],
             'description'                  => ['nullable', 'string', 'max:2000'],
             'image'                        => ['nullable', 'string', 'max:500'],
-            'nominations_open_at'          => ['nullable', 'date'],
-            'nominations_close_at'         => ['nullable', 'date', 'after_or_equal:nominations_open_at'],
-            'voting_open_at'               => ['nullable', 'date'],
-            'voting_close_at'              => ['nullable', 'date', 'after_or_equal:voting_open_at'],
+            'nominations_open_at'          => [$dateRule, 'date'],
+            'nominations_close_at'         => [$dateRule, 'date', 'after_or_equal:nominations_open_at'],
+            'voting_open_at'               => [$dateRule, 'date', 'after_or_equal:nominations_open_at'],
+            'voting_close_at'              => [$dateRule, 'date', 'after_or_equal:voting_open_at'],
             'nomination_fee'               => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             'vote_price'                   => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'currency'                     => ['required', 'string', 'size:3', 'alpha'],

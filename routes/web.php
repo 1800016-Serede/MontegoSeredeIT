@@ -1657,6 +1657,9 @@ Route::get('/ticket/{ref}', [App\Http\Controllers\EventBookingController::class,
 Route::get('/ticket/{ref}/download', [App\Http\Controllers\EventBookingController::class, 'publicDownload'])->name('events.ticket.public.download');
 
 // ── Awards: nominations + paid voting ─────────────────────────────
+// One place for every awards event: linked from the main navigation.
+Route::get('/awards', [App\Http\Controllers\AwardController::class, 'hub'])->name('awards.hub');
+
 // Categories hang off an event, so a gala is just an event with awards.
 Route::prefix('events/{event:slug}/awards')->name('awards.')->group(function () {
     Route::get('/', [App\Http\Controllers\AwardController::class, 'index'])->name('index');
