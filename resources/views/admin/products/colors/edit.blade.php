@@ -7,7 +7,7 @@
 <div class="col-lg-8 mx-auto">
     <div class="card">
         <div class="card-header">
-            <h5 class="mb-0 h6">{{Color Information}}</h5>
+            <h5 class="mb-0 h6">Color Information</h5>
         </div>
         <div class="card-body p-0">
             @if ($errors->any())
@@ -24,19 +24,19 @@
                 @csrf
                 <div class="form-group mb-3">
                     <label class="col-from-label" for="name">
-                        {{ Name}} 
+                        Name 
                     </label>
-                    <input type="text" placeholder="{{ Name}}" id="name" name="name" class="form-control" required value="{{ $color->name }}">
+                    <input type="text" placeholder="Name" id="name" name="name" class="form-control" required value="{{ $color->name }}">
                     
                 </div>
                 <div class="form-group mb-3">
                     <label class="col-from-label" for="code">
-                        {{ Color Code}} 
+                        Color Code 
                     </label>
-                    <input type="text" placeholder="{{ Color Code}}" id="code" name="code" class="form-control" required value="{{ $color->code }}">
+                    <input type="text" placeholder="Color Code" id="code" name="code" class="form-control" required value="{{ $color->code }}">
                 </div>
                 <div class="form-group mb-0 text-right">
-                    <button type="submit" class="btn btn-primary">{{Save}}</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
                 </div>
             </form>
         </div>

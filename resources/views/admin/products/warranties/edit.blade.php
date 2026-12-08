@@ -3,7 +3,7 @@
 @section('content')
 
 <div class="mb-4 text-left mt-2 mb-3">
-    <h5 class="mb-0 h6">{{Warrenty Information}}</h5>
+    <h5 class="mb-0 h6">Warrenty Information</h5>
 </div>
 
 <div class="col-lg-8 mx-auto">
@@ -24,28 +24,28 @@
                 <input type="hidden" name="lang" value="{{ $lang }}">
                 @csrf
                 <div class="form-group row">
-                    <label class="col-sm-3 col-from-label" for="warranty_text">{{Warranty text}} <i class="fa fa-language text-danger" title="{{Translatable}}"></i></label>
+                    <label class="col-sm-3 col-from-label" for="warranty_text">Warranty text <i class="fa fa-language text-danger" title="Translatable"></i></label>
                     <div class="col-sm-9">
-                        <input type="text" placeholder="{{Warranty Text}}" id="warranty_text" name="warranty_text" value="{{ $warranty->getTranslation('text', $lang) }}" class="form-control" required>
+                        <input type="text" placeholder="Warranty Text" id="warranty_text" name="warranty_text" value="{{ $warranty->getTranslation('text', $lang) }}" class="form-control" required>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label" for="signinSrEmail">{{Logo}} <small>({{ 40x40 }})</small></label>
+                    <label class="col-md-3 col-form-label" for="signinSrEmail">Logo <small>(40x40)</small></label>
                     <div class="col-md-9">
                         <div class="input-group" data-toggle="aizuploader" data-type="image">
                             <div class="input-group-prepend">
-                                <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                             </div>
-                            <div class="form-control file-amount">{{ Choose File }}</div>
+                            <div class="form-control file-amount">Choose File</div>
                             <input type="hidden" name="logo" value="{{$warranty->logo}}" class="selected-files">
                         </div>
                         <div class="file-preview box sm">
                         </div>
-                        <small class="text-muted">{{ Minimum dimensions required: 40px width X 40px height. }}</small>
+                        <small class="text-muted">Minimum dimensions required: 40px width X 40px height.</small>
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">
-                    <button type="submit" class="btn btn-primary">{{Save}}</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
                 </div>
             </form>
         </div>

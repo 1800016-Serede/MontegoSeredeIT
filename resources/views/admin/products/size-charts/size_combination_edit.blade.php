@@ -9,7 +9,7 @@
   <table class="table table-bordered aiz-table breakpoint-xl" style="">
     <thead>
       <tr class="footable-header">
-        <th>{{ Measurement Points }}</th>
+        <th>Measurement Points</th>
         @foreach ($size_options as $size_option)
           <th class="text-center">{{ $size_option->value }}</th>
         @endforeach
@@ -22,11 +22,11 @@
           @foreach ($size_options as $size_option)
             <td style="display: table-cell;">
               @if($measurement_option_inch == 1)
-                <input type="text" class="form-control" placeholder="{{ Inches }}" name="size_chart_values[{{ $measurementPoint->id }}][{{ $size_option->id }}][inch]" 
+                <input type="text" class="form-control" placeholder="Inches" name="size_chart_values[{{ $measurementPoint->id }}][{{ $size_option->id }}][inch]" 
                   value="{{  $data['inch'][$measurementPoint->id][$size_option->id] }}" required>
               @endif
               @if($measurement_option_cen == 1)
-                <input type="text" class="form-control mt-2" placeholder="{{ Centimeter }}" name="size_chart_values[{{ $measurementPoint->id }}][{{ $size_option->id }}][cen]" 
+                <input type="text" class="form-control mt-2" placeholder="Centimeter" name="size_chart_values[{{ $measurementPoint->id }}][{{ $size_option->id }}][cen]" 
                   value="{{  $data['cen'][$measurementPoint->id][$size_option->id] }}" required>
               @endif
             </td>

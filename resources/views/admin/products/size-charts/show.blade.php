@@ -1,11 +1,11 @@
 @if ($size_chart->fit_type != null)
     <!-- Fit Type -->
     <p class="fs-6 fw-600 text-left">
-        {{ Fit Type }}: 
+        Fit Type: 
         <span class="fw-normal ml-3">
-            @if ($size_chart->fit_type == 'slim_fit') {{ Slim Fit }} @endif
-            @if ($size_chart->fit_type == 'regular_fit') {{ Regular Fit }} @endif
-            @if ($size_chart->fit_type == 'relaxed') {{ Relaxed }} @endif
+            @if ($size_chart->fit_type == 'slim_fit') Slim Fit @endif
+            @if ($size_chart->fit_type == 'regular_fit') Regular Fit @endif
+            @if ($size_chart->fit_type == 'relaxed') Relaxed @endif
         </span>
     </p>
 @endif
@@ -13,12 +13,12 @@
 @if ($size_chart->stretch_type != null)
     <!-- Stretch Type -->
     <p class="fs-6 fw-600 text-left">
-        {{ Stretch Type }}: 
+        Stretch Type: 
         <span class="fw-normal ml-3">
-            @if ($size_chart->stretch_type == 'non') {{ Non }} @endif
-            @if ($size_chart->stretch_type == 'slight') {{ Slight }} @endif
-            @if ($size_chart->stretch_type == 'medium') {{ Medium }} @endif
-            @if ($size_chart->stretch_type == 'hign') {{ Hign }} @endif
+            @if ($size_chart->stretch_type == 'non') Non @endif
+            @if ($size_chart->stretch_type == 'slight') Slight @endif
+            @if ($size_chart->stretch_type == 'medium') Medium @endif
+            @if ($size_chart->stretch_type == 'hign') Hign @endif
         </span>
     </p>
 @endif
@@ -30,13 +30,13 @@
             @if($measurement_option_inch == 1)
                 <li class="nav-item">
                     <a class="nav-link w-110px active" data-toggle="tab" data-type="inch" 
-                        href="#inch-chart" role="tab" id="inch-tab">{{ Inches }}</a>
+                        href="#inch-chart" role="tab" id="inch-tab">Inches</a>
                 </li>
             @endif
             @if($measurement_option_cen == 1)
                 <li class="nav-item">
                     <a class="nav-link w-110px @if($measurement_option_inch == 0) active @endif" data-toggle="tab" data-type="cen"
-                        href="#cen-chart" role="tab" id="cen-tab">{{ Centimeter }}</a>
+                        href="#cen-chart" role="tab" id="cen-tab">Centimeter</a>
                 </li>
             @endif
         </ul>
@@ -47,7 +47,7 @@
                 <table class="table table-bordered breakpoint-xl" style="">
                     <thead>
                       <tr class="">
-                        <th class="text-left">{{ Measurement Points }}</th>
+                        <th class="text-left">Measurement Points</th>
                         @foreach ($size_options as $size_option)
                           <th class="text-center">{{ $size_option->value }}</th>
                         @endforeach
@@ -73,7 +73,7 @@
                 <table class="table table-bordered breakpoint-xl" style="">
                     <thead>
                     <tr class="">
-                        <th class="text-left">{{ Measurement Points }}</th>
+                        <th class="text-left">Measurement Points</th>
                         @foreach ($size_options as $size_option)
                         <th class="text-center">{{ $size_option->value }}</th>
                         @endforeach
@@ -99,7 +99,7 @@
 
 @if ($size_chart->photos != null || $size_chart->description != null)
     <!-- Image & description -->
-    <h6 class="text-left fs-16 fw-600 mb-4">{{ Description }}:</h6>
+    <h6 class="text-left fs-16 fw-600 mb-4">Description:</h6>
     <div class="row">
         @if ($size_chart->description != null)
             <div class="@if ($size_chart->photos != null && $size_chart->description != null) col-md-6 @else col-md-12 @endif">

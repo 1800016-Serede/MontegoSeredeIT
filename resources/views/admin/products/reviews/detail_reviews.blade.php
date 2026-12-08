@@ -4,12 +4,12 @@
 <div class="mb-4 text-left mt-2 mb-3">
     <div class="row align-items-center">
         <div class="col-auto">
-            <h1 class="h3">{{Detail Reviews}}</h1>
+            <h1 class="h3">Detail Reviews</h1>
         </div>
-        @if(true) {{-- Permission: add_custom_review --}}
+        @if(true) -- Permission: add_custom_review --
             <div class="col text-right">
                 <a href="{{ route('custom-review.create', $product->id) }}" class="btn btn-sm rounded-2" style="background-color: #299395; color: white;">
-                    <span>{{Add Custom Reviews}}</span>
+                    <span>Add Custom Reviews</span>
                 </a>
             </div>
         @endif
@@ -53,11 +53,11 @@
                 @endphp
                 <a class="btn btn-sm btn-circle fs-12 fw-600 mr-2 {{ $reviewType == 'real' ? $activeClasss : $inActiveClasses}}"
                     href="javascript:void(0);" onclick="sortByReviewType('real')">
-                    {{ Reviews.' ' }}({{ $customerReviewCount }})
+                    Reviews.' '({{ $customerReviewCount }})
                 </a>
                 <a class="btn btn-sm btn-circle fs-12 fw-600 mr-2 {{ $reviewType == 'custom' ? $activeClasss : $inActiveClasses}}"
                     href="javascript:void(0);" onclick="sortByReviewType('custom')">
-                    {{ Custom Reviews.' ' }}({{ $customReviewCount }})
+                    Custom Reviews.' '({{ $customReviewCount }})
                 </a>
             </form>
         </div>
@@ -90,7 +90,7 @@
                                     $customerAvatar = uploaded_asset($review->user->avatar_original);
                                 }
                                 else {
-                                    $customerName = Customer Not Found;
+                                    $customerName = 'Customer Not Found';
                                 }
                             }
                             else{
@@ -140,8 +140,8 @@
                     </td>
                     @if($reviewType == 'custom')
                         <td class="text-right">
-                            @if(true) {{-- Permission: edit_custom_review --}}
-                                <a class="btn btn-soft-primary btn-icon btn-circle btn-sm" href="{{route('custom-review.edit', $review->id)}}" title="{{ Edit }}">
+                            @if(true) -- Permission: edit_custom_review --
+                                <a class="btn btn-soft-primary btn-icon btn-circle btn-sm" href="{{route('custom-review.edit', $review->id)}}" title="Edit">
                                     <i class="fa fa-edit"></i>
                                 </a>
                             @endif
@@ -168,7 +168,7 @@
 
         function update_published(el){
             if('{{env('DEMO_MODE')}}' == 'On'){
-                AIZ.plugins.notify('info', '{{ Data can not change in demo mode. }}');
+                AIZ.plugins.notify('info', 'Data can not change in demo mode.');
                 return;
             }
 
@@ -181,10 +181,10 @@
             
             $.post('{{ route('reviews.published') }}', {_token:'{{ csrf_token() }}', id:el.value, status:status}, function(data){
                 if(data == 1){
-                    AIZ.plugins.notify('success', '{{ Published reviews updated successfully }}');
+                    AIZ.plugins.notify('success', 'Published reviews updated successfully');
                 }
                 else{
-                    AIZ.plugins.notify('danger', '{{ Something went wrong }}');
+                    AIZ.plugins.notify('danger', 'Something went wrong');
                 }
             });
         }

@@ -5,7 +5,7 @@
         <div class="col-lg-10 mx-auto">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0 h6">{{ Custom Label Information }}</h5>
+                    <h5 class="mb-0 h6">Custom Label Information</h5>
                 </div>
                 <div class="card-body">
                     <form class="form-horizontal" action="{{ route('custom_label.store') }}" method="POST"
@@ -15,17 +15,17 @@
                            
                             <div class="col-md-6">
                                 <div class="form-group row">
-                                    <label class="col-xxl-4 col-from-label fs-13">{{ Text }}</label>
+                                    <label class="col-xxl-4 col-from-label fs-13">Text</label>
                                     <div class="col-xxl-8">
                                         <input type="text" class="form-control" name="text" value="{{ old('text') }}"
-                                            placeholder="{{ Text }}" required>
+                                            placeholder="Text" required>
                                     </div>
                                 </div>
 
                                 <!-- Background Color -->
                                 <div class="form-group row">
                                     <label
-                                        class="col-xxl-4 col-from-label fs-13">{{ Background Color }}</label>
+                                        class="col-xxl-4 col-from-label fs-13">Background Color</label>
                                     <div class="col-xxl-8">
                                         <div class="input-group">
                                             <input type="text" class="form-control aiz-color-input" name="background_color"
@@ -42,7 +42,7 @@
                                 <!-- Text Color -->
                                 <div class="form-group row">
                                     <label
-                                        class="col-xxl-4 col-from-label fs-13">{{ Select Text Color }}</label>
+                                        class="col-xxl-4 col-from-label fs-13">Select Text Color</label>
                                     <div class="col-xxl-8 d-flex align-items-center">
                                         <!-- Light Option -->
                                         <label class="aiz-megabox d-block bg-white mb-0 mr-3" style="flex: 1;">
@@ -50,7 +50,7 @@
                                             <span class="d-flex align-items-center aiz-megabox-elem rounded-0"
                                                 style="padding: 0.75rem 1.2rem;">
                                                 <span class="aiz-rounded-check flex-shrink-0 mt-1"></span>
-                                                <span class="flex-grow-1 pl-3 fw-600">{{ Light }}</span>
+                                                <span class="flex-grow-1 pl-3 fw-600">Light</span>
                                             </span>
                                         </label>
 
@@ -60,7 +60,7 @@
                                             <span class="d-flex align-items-center aiz-megabox-elem rounded-0"
                                                 style="padding: 0.75rem 1.2rem;">
                                                 <span class="aiz-rounded-check flex-shrink-0 mt-1"></span>
-                                                <span class="flex-grow-1 pl-3 fw-600">{{ Dark }}</span>
+                                                <span class="flex-grow-1 pl-3 fw-600">Dark</span>
                                             </span>
                                         </label>
                                     </div>
@@ -68,10 +68,10 @@
 
                                 <!-- Product Select -->
                                 <div class="form-group row">
-                                    <label class="col-xxl-4 col-from-label fs-13">{{ Products }}</label>
+                                    <label class="col-xxl-4 col-from-label fs-13">Products</label>
                                     <div class="col-xxl-8">
                                         <select name="products[]" id="products" class="form-control aiz-selectpicker"
-                                            multiple data-placeholder="{{ Choose Products }}"
+                                            multiple data-placeholder="Choose Products"
                                             data-live-search="true" data-selected-text-format="count">
                                             @foreach($products as $product)
                                                 <option value="{{ $product->id }}"
@@ -87,7 +87,7 @@
                                 </div>
                             </div>
                             <div class="col-12 text-right">
-                                <button type="submit" class="btn btn-primary mt-3">{{ Save }}</button>
+                                <button type="submit" class="btn btn-primary mt-3">Save</button>
                             </div>
                         </div>
                     </form>

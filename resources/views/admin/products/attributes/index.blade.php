@@ -7,7 +7,7 @@
             <div class="mb-4 text-left mt-2 mb-3">
                 <div class="row align-items-center">
                     <div class="col-md-6">
-                        <h1 class="h3">{{All Attributes}}</h1>
+                        <h1 class="h3">All Attributes</h1>
                     </div>
                     @if(true) {{-- Permission: add_product_attribute --}}
                         <div class="col-md-6 text-md-right">
@@ -20,7 +20,7 @@
             </div>
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0 h6">{{ Attributes }}</h5>
+                    <h5 class="mb-0 h6">Attributes</h5>
                 </div>
                 <div class="card-body">
                     <table class="table aiz-table mb-0">
@@ -28,8 +28,8 @@
                             <tr>
                                 <th>#</th>
                                 <th>{{ "Name" }}</th>
-                                <th>{{ Values }}</th>
-                                <th class="text-right">{{ Options }}</th>
+                                <th>Values</th>
+                                <th class="text-right">Options</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -47,7 +47,7 @@
                                         @if(true) {{-- Permission: edit_product_attribute --}}
                                             <a class="btn btn-soft-primary btn-icon btn-circle btn-sm"
                                                 href="{{ route('attributes.edit', ['id' => $attribute->id, 'lang' => env('DEFAULT_LANGUAGE')]) }}"
-                                                title="{{ Edit }}">
+                                                title="Edit">
                                                 <i class="fa fa-edit"></i>
                                             </a>
                                         @endif
@@ -55,7 +55,7 @@
                                             <a href="#"
                                                 class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete"
                                                 data-href="{{ route('attributes.destroy', $attribute->id) }}"
-                                                title="{{ Delete }}">
+                                                title="Delete">
                                                 <i class="fa fa-trash"></i>
                                             </a>
                                         @endif
@@ -78,14 +78,14 @@
     <div class="modal-dialog modal-sm modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title h6">{{Delete Confirmation}}</h4>
+                <h4 class="modal-title h6">Delete Confirmation</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
             </div>
             <div class="modal-body text-center">
-                <p class="mt-1 mb-0 fs-6"> {{ Are you sure you want to delete this attribute? }}</p>
-                <p class="fs-6 text-danger"> {{ All associated attribute values will also be permanently deleted. }}</p>
-                <button type="button" class="btn btn-secondary btn-sm rounded-0 mt-2" data-dismiss="modal">{{Cancel}}</button>
-                <a href="" id="delete-link" class="btn btn-primary btn-sm rounded-0 mt-2">{{Delete}}</a>
+                <p class="mt-1 mb-0 fs-6"> Are you sure you want to delete this attribute?</p>
+                <p class="fs-6 text-danger"> All associated attribute values will also be permanently deleted.</p>
+                <button type="button" class="btn btn-secondary btn-sm rounded-0 mt-2" data-dismiss="modal">Cancel</button>
+                <a href="" id="delete-link" class="btn btn-primary btn-sm rounded-0 mt-2">Delete</a>
             </div>
         </div>
     </div>

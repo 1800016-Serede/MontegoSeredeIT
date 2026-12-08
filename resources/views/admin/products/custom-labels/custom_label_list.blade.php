@@ -4,12 +4,12 @@
     <div class="mb-4 text-left mt-2 mb-3">
         <div class="row align-items-center">
             <div class="col-md-6">
-                <h1 class="h3">{{ Custom Label }}</h1>
+                <h1 class="h3">Custom Label</h1>
             </div>
             @if(true) {{-- Permission: custom_label_create --}}
                 <div class="col-md-6 text-md-right">
                     <a href="{{ route('custom_label.create') }}" class="btn btn-circle btn-info">
-                        <span>{{ Add New Custom Label }}</span>
+                        <span>Add New Custom Label</span>
                     </a>
                 </div>
             @endif
@@ -19,7 +19,7 @@
     <div class="card col-md-12 mx-auto">
         <div class="card-body">
             <div class="form-group mb-0 row">
-                <label class="col-md-2 col-from-label">{{Sellers Can Create Custom Label}}?</label>
+                <label class="col-md-2 col-from-label">Sellers Can Create Custom Label?</label>
                 <div class="col-md-10">
                     <label class="aiz-switch aiz-switch-success mb-0 d-block">
                         <input type="checkbox" 
@@ -43,15 +43,15 @@
                     @endphp
                     <a class="btn btn-sm btn-circle fs-12 fw-600 mr-2 custom-label-filter {{ $customLabelUserType == 'all' ? $activeClasss : $inActiveClasses }}"
                         data-type="all" href="javascript:void(0);">
-                        {{ All }}
+                        All
                     </a>
                     <a class="btn btn-sm btn-circle fs-12 fw-600 mr-2 custom-label-filter {{ $customLabelUserType == 'in_house' ? $activeClasss : $inActiveClasses }}"
                         data-type="in_house" href="javascript:void(0);">
-                        {{ Inhouse }}
+                        Inhouse
                     </a>
                     <a class="btn btn-sm btn-circle fs-12 fw-600 mr-2 custom-label-filter {{ $customLabelUserType == 'seller' ? $activeClasss : $inActiveClasses }}"
                         data-type="seller" href="javascript:void(0);">
-                        {{ Seller }}
+                        Seller
                     </a>
                 </div>
                 <div class="d-flex mt-3">
@@ -117,21 +117,21 @@
 
             $('#seller_can_add_custom_label_checkbox').on('change', function() {
                 if('{{ env('DEMO_MODE') }}' == 'On') {
-                    AIZ.plugins.notify('info', '{{ Data can not change in demo mode. }}');
+                    AIZ.plugins.notify('info', 'Data can not change in demo mode.');
                     $(this).prop('checked', !$(this).is(':checked'));
                     return;
                 }
 
                 const isChecked = $(this).is(':checked');
                 const confirmText = isChecked 
-                    ? "{{ Are you sure you want to allow sellers to create custom labels? }}"
-                    : "{{ Are you sure you want to disable custom label creation for sellers? }}";
+                    ? "Are you sure you want to allow sellers to create custom labels?"
+                    : "Are you sure you want to disable custom label creation for sellers?";
                 const detailText = isChecked 
-                    ? "{{ Sellers will be able to create their own custom labels. }}"
-                    : "{{ Sellers will no longer be able to create custom labels. }}";
+                    ? "Sellers will be able to create their own custom labels."
+                    : "Sellers will no longer be able to create custom labels.";
                 const btnText = isChecked 
-                    ? "{{ Allow Sellers to Create }}"
-                    : "{{ Disable for Sellers }}";
+                    ? "Allow Sellers to Create"
+                    : "Disable for Sellers";
 
                 $('#confirm_text').text(confirmText);
                 $('#confirm_detail_text').text(detailText);
@@ -148,7 +148,7 @@
 
             window.trigger_alert = function(el) {
                 if('{{ env('DEMO_MODE') }}' == 'On'){
-                    AIZ.plugins.notify('info', '{{ Data can not change in demo mode. }}');
+                    AIZ.plugins.notify('info', 'Data can not change in demo mode.');
                     return;
                 }
 
@@ -156,16 +156,16 @@
                 var seller_access = el.checked ? 1 : 0;
 
                 var confirm_text = seller_access == 1 
-                    ? "{{ Are you sure you want to allow this Custom Label for Seller? }}"
-                    : "{{ Are you sure you want to close this Custom Label for Seller? }}";
+                    ? "Are you sure you want to allow this Custom Label for Seller?"
+                    : "Are you sure you want to close this Custom Label for Seller?";
 
                 var confirm_detail_text = seller_access == 1 
-                    ? "{{ Sellers will be able to use this custom label for their products. }}"
-                    : "{{ Sellers will no longer be use this custom label for their products. }}";
+                    ? "Sellers will be able to use this custom label for their products."
+                    : "Sellers will no longer be use this custom label for their products.";
 
                 var confirm_btn_text = seller_access == 1 
-                    ? "{{ Allow Sellers to Use }}"
-                    : "{{ Disable for Sellers }}";
+                    ? "Allow Sellers to Use"
+                    : "Disable for Sellers";
 
                 $('#confirm_text').text(confirm_text);
                 $('#confirm_detail_text').text(confirm_detail_text);
@@ -190,12 +190,12 @@
                     seller_access: seller_access
                 }, function(data) {
                     if (data == 1) {
-                        AIZ.plugins.notify('success', '{{ Custom Label seller access updated successfully }}');
+                        AIZ.plugins.notify('success', 'Custom Label seller access updated successfully');
                     } else {
-                        AIZ.plugins.notify('danger', '{{ Something went wrong }}');
+                        AIZ.plugins.notify('danger', 'Something went wrong');
                     }
                 }).fail(function() {
-                    AIZ.plugins.notify('danger', '{{ Network error }}');
+                    AIZ.plugins.notify('danger', 'Network error');
                 });
             }
 
@@ -229,7 +229,7 @@
 
             window.updateSettings = function(type, value) {
                 if('{{ env('DEMO_MODE') }}' == 'On') {
-                    AIZ.plugins.notify('info', '{{ Data can not change in demo mode. }}');
+                    AIZ.plugins.notify('info', 'Data can not change in demo mode.');
                     return;
                 }
 
@@ -239,12 +239,12 @@
                     value: value
                 }, function(data) {
                     if (data == 1) {
-                        AIZ.plugins.notify('success', '{{ Settings updated successfully }}');
+                        AIZ.plugins.notify('success', 'Settings updated successfully');
                     } else {
-                        AIZ.plugins.notify('danger', '{{ Something went wrong }}');
+                        AIZ.plugins.notify('danger', 'Something went wrong');
                     }
                 }).fail(function() {
-                    AIZ.plugins.notify('danger', '{{ Network error }}');
+                    AIZ.plugins.notify('danger', 'Network error');
                 });
             };
 
@@ -280,7 +280,7 @@
                         $('#custom-label-table-wrapper').html(
                             '<div class="text-center text-danger py-5">Something went wrong</div>'
                         );
-                        AIZ.plugins.notify('danger', '{{ Something went wrong }}');
+                        AIZ.plugins.notify('danger', 'Something went wrong');
                     }
                 });
             });

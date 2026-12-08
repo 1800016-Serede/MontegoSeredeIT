@@ -538,7 +538,7 @@ body { font-family: var(--ff-body); background: var(--mm-bg); color: var(--mm-te
                 @endif
 
                 @if($event->awardCategories->isNotEmpty())
-                <div class="info-card">
+                <div class="info-card" id="awards">
                     <h5><i class="isax isax-cup"></i> Awards &amp; Voting</h5>
                     <p style="color:var(--mm-sub);font-size:.92rem;margin-bottom:14px;">
                         This event hosts {{ $event->awardCategories->count() }} award
@@ -558,6 +558,14 @@ body { font-family: var(--ff-body); background: var(--mm-bg); color: var(--mm-te
                        style="color:var(--mm-teal);font-weight:600;font-size:.92rem;text-decoration:none;">
                         Open the awards ballot →
                     </a>
+                </div>
+                @elseif($event->has_awards)
+                <div class="info-card" id="awards">
+                    <h5><i class="isax isax-cup"></i> Awards &amp; Voting</h5>
+                    <p style="color:var(--mm-sub);font-size:.92rem;margin-bottom:0;">
+                        This is an awards event. Categories, nominees and the ballot will appear here as soon as
+                        they are published.
+                    </p>
                 </div>
                 @endif
 

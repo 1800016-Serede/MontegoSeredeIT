@@ -61,60 +61,60 @@
     </div>
 @endsection
                     <div class="form-group mb-3">
-                        <label class="col-form-label" for="signinSrEmail">{{Banner}}</label>
+                        <label class="col-form-label" for="signinSrEmail">Banner</label>
                         <div class="input-group" data-toggle="aizuploader" data-type="image">
                             <div class="input-group-prepend">
-                                <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                             </div>
-                            <div class="form-control file-amount">{{ Choose File }}</div>
+                            <div class="form-control file-amount">Choose File</div>
                             <input type="hidden" name="banner" class="selected-files">
                         </div>
                         <div class="file-preview box sm">
                         </div>
-                        <small class="text-muted">{{ Minimum dimensions required: 150px width X 150px height. }}</small>
+                        <small class="text-muted">Minimum dimensions required: 150px width X 150px height.</small>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="col-form-label" for="signinSrEmail">{{Icon}}</label>
+                        <label class="col-form-label" for="signinSrEmail">Icon</label>
                         <div class="input-group" data-toggle="aizuploader" data-type="image">
                             <div class="input-group-prepend">
-                                <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                             </div>
-                            <div class="form-control file-amount">{{ Choose File }}</div>
+                            <div class="form-control file-amount">Choose File</div>
                             <input type="hidden" name="icon" class="selected-files">
                         </div>
                         <div class="file-preview box sm">
                         </div>
-                        <small class="text-muted">{{ Minimum dimensions required: 16px width X 16px height. }}</small>
+                        <small class="text-muted">Minimum dimensions required: 16px width X 16px height.</small>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="col-form-label" for="signinSrEmail">{{Cover Image}}</label>
+                        <label class="col-form-label" for="signinSrEmail">Cover Image</label>
                         <div class="input-group" data-toggle="aizuploader" data-type="image">
                             <div class="input-group-prepend">
-                                <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                             </div>
-                            <div class="form-control file-amount">{{ Choose File }}</div>
+                            <div class="form-control file-amount">Choose File</div>
                             <input type="hidden" name="cover_image" class="selected-files">
                         </div>
                         <div class="file-preview box sm">
                         </div>
-                        <small class="text-muted">{{ Minimum dimensions required: 260px width X 260px height. }}</small>
+                        <small class="text-muted">Minimum dimensions required: 260px width X 260px height.</small>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="col-form-label">{{Meta Title}}</label>
-                        <input type="text" class="form-control" name="meta_title" placeholder="{{Meta Title}}">
+                        <label class="col-form-label">Meta Title</label>
+                        <input type="text" class="form-control" name="meta_title" placeholder="Meta Title">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label class="col-form-label">{{Meta Description}}</label>
+                        <label class="col-form-label">Meta Description</label>
                         <textarea name="meta_description" rows="5" class="form-control"></textarea>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="col-form-label">{{Meta Keywords}}</label>
-                        <textarea name="meta_keywords" class="resize-off form-control" placeholder="{{Keyword, Keyword}}"></textarea>
-                        <small class="text-muted">{{ Separate with coma }}</small> 
+                        <label class="col-form-label">Meta Keywords</label>
+                        <textarea name="meta_keywords" class="resize-off form-control" placeholder="Keyword, Keyword"></textarea>
+                        <small class="text-muted">Separate with coma</small> 
                     </div>
                     <div class="form-group mb-3">
-                        <label class="col-form-label">{{Filtering Attributes}}</label>
+                        <label class="col-form-label">Filtering Attributes</label>
                         <select class="select2 form-control aiz-selectpicker" name="filtering_attributes[]" data-toggle="select2" data-placeholder="Choose ..."data-live-search="true" multiple>
                             @foreach (\App\Models\Attribute::all() as $attribute)
                                 <option value="{{ $attribute->id }}">{{ $attribute->getTranslation('name') }}</option>
@@ -122,7 +122,7 @@
                         </select>
                     </div>
                     <div class="form-group mb-0 text-right">
-                        <button type="submit" class="btn btn-primary">{{Save}}</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
             </div>

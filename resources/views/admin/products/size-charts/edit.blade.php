@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="mb-4 text-left mt-2 mb-3">
-        <h5 class="mb-0 h6">{{ Add New Size Chart }}</h5>
+        <h5 class="mb-0 h6">Add New Size Chart</h5>
     </div>
     <div class="">
         <!-- Error Meassages -->
@@ -25,18 +25,18 @@
                 <div class="col-lg-7">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Size Chart Information }}</h5>
+                            <h5 class="mb-0 h6">Size Chart Information</h5>
                         </div>
                         <div class="card-body">
                             <div class="form-group row">
-                                <label class="col-md-3 col-from-label">{{Chart Name}} <span class="text-danger">*</span></label>
+                                <label class="col-md-3 col-from-label">Chart Name <span class="text-danger">*</span></label>
                                 <div class="col-md-8">
-                                    <input type="text" class="form-control" name="name" value="{{ $size_chart->name }}" placeholder="{{ Chart Name }}" required>
+                                    <input type="text" class="form-control" name="name" value="{{ $size_chart->name }}" placeholder="Chart Name" required>
                                 </div>
                             </div>
                             <!-- Category -->
                             <div class="form-group row">
-                                <label class="col-md-3 col-from-label">{{ Category }} <span class="text-danger">*</span></label>
+                                <label class="col-md-3 col-from-label">Category <span class="text-danger">*</span></label>
                                 <div class="col-md-8">
                                     <select class="form-control aiz-selectpicker" name="category_id" id="category_id" data-selected="{{ $size_chart->category_id }}" data-live-search="true" required>
                                         @foreach ($categories as $category)
@@ -50,23 +50,23 @@
                             </div>
                             <!-- Images -->
                             <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="signinSrEmail">{{ Images }}</label>
+                                <label class="col-md-3 col-form-label" for="signinSrEmail">Images</label>
                                 <div class="col-md-8">
                                     <div class="input-group" data-toggle="aizuploader" data-type="image" data-multiple="true">
                                         <div class="input-group-prepend">
-                                            <div class="input-group-text bg-soft-secondary font-weight-medium">{{ Browse}}</div>
+                                            <div class="input-group-text bg-soft-secondary font-weight-medium">Browse</div>
                                         </div>
-                                        <div class="form-control file-amount">{{ Choose File }}</div>
+                                        <div class="form-control file-amount">Choose File</div>
                                         <input type="hidden" name="photos" value="{{ $size_chart->photos }}" class="selected-files">
                                     </div>
                                     <div class="file-preview box sm">
                                     </div>
-                                    <small class="text-muted">{{These images are visible in product size gide beside size description.}}</small>
+                                    <small class="text-muted">These images are visible in product size gide beside size description.</small>
                                 </div>
                             </div>
                             <!-- Size Description -->
                             <div class="form-group row">
-                                <label class="col-md-3 col-from-label">{{Size Description}}</label>
+                                <label class="col-md-3 col-from-label">Size Description</label>
                                 <div class="col-md-8">
                                     <textarea class="form-control" name="description" rows="5">{{ $size_chart->description }}</textarea>
                                 </div>
@@ -79,39 +79,39 @@
                 <div class="col-lg-5">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{Size Configuration}}</h5>
+                            <h5 class="mb-0 h6">Size Configuration</h5>
                         </div>
                         <div class="card-body">
                             <!-- Fit Type -->
                             <div class="form-group row">
-                                <label class="col-md-4 col-from-label">{{ Fit Type }}</label>
+                                <label class="col-md-4 col-from-label">Fit Type</label>
                                 <div class="col-md-8">
                                     <select class="form-control aiz-selectpicker" name="fit_type">
-                                        <option value="">{{ Select Fit Type }}</option>
-                                        <option value="slim_fit" @if ($size_chart->fit_type == 'slim_fit') selected @endif>{{ Slim Fit }}</option>
-                                        <option value="regular_fit" @if ($size_chart->fit_type == 'regular_fit') selected @endif>{{ Regular Fit }}</option>
-                                        <option value="relaxed" @if ($size_chart->fit_type == 'relaxed') selected @endif>{{ Relaxed }}</option>
+                                        <option value="">Select Fit Type</option>
+                                        <option value="slim_fit" @if ($size_chart->fit_type == 'slim_fit') selected @endif>Slim Fit</option>
+                                        <option value="regular_fit" @if ($size_chart->fit_type == 'regular_fit') selected @endif>Regular Fit</option>
+                                        <option value="relaxed" @if ($size_chart->fit_type == 'relaxed') selected @endif>Relaxed</option>
                                     </select>
                                 </div>
                             </div>
                             <!-- Stretch Type -->
                             <div class="form-group row">
-                                <label class="col-md-4 col-from-label">{{ Stretch Type }}</label>
+                                <label class="col-md-4 col-from-label">Stretch Type</label>
                                 <div class="col-md-8">
                                     <select class="form-control aiz-selectpicker" name="stretch_type">
-                                        <option value="">{{ Select Stretch Type }}</option>
-                                        <option value="non" @if ($size_chart->stretch_type == 'non') selected @endif>{{ Non }}</option>
-                                        <option value="slight" @if ($size_chart->stretch_type == 'slight') selected @endif>{{ Slight }}</option>
-                                        <option value="medium" @if ($size_chart->stretch_type == 'medium') selected @endif>{{ Medium }}</option>
-                                        <option value="hign" @if ($size_chart->stretch_type == 'hign') selected @endif>{{ Hign }}</option>
+                                        <option value="">Select Stretch Type</option>
+                                        <option value="non" @if ($size_chart->stretch_type == 'non') selected @endif>Non</option>
+                                        <option value="slight" @if ($size_chart->stretch_type == 'slight') selected @endif>Slight</option>
+                                        <option value="medium" @if ($size_chart->stretch_type == 'medium') selected @endif>Medium</option>
+                                        <option value="hign" @if ($size_chart->stretch_type == 'hign') selected @endif>Hign</option>
                                     </select>
                                 </div>
                             </div>
                             <!-- Measurement Points -->
                             <div class="form-group row">
-                                <label class="col-md-4 col-from-label">{{ Measurement Points }} <span class="text-danger">*</span></label>
+                                <label class="col-md-4 col-from-label">Measurement Points <span class="text-danger">*</span></label>
                                 <div class="col-md-8">
-                                    <select class="form-control aiz-selectpicker" onchange="size_combination()" name="measurement_points[]" id="measurement_points" data-selected-text-format="count" data-live-search="true" multiple data-placeholder="{{ Choose Measurement Points }}" required>
+                                    <select class="form-control aiz-selectpicker" onchange="size_combination()" name="measurement_points[]" id="measurement_points" data-selected-text-format="count" data-live-search="true" multiple data-placeholder="Choose Measurement Points" required>
                                         @foreach ($measurementPoints as $measurementPoint)
                                             <option value="{{ $measurementPoint->id }}" @if($size_chart->measurement_points != null && in_array($measurementPoint->id, json_decode($size_chart->measurement_points, true))) selected @endif>{{ $measurementPoint->name }}</option>
                                         @endforeach
@@ -120,9 +120,9 @@
                             </div>
                             <!-- Size Options -->
                             <div class="form-group row">
-                                <label class="col-md-4 col-from-label">{{ Size Options }} <span class="text-danger">*</span></label>
+                                <label class="col-md-4 col-from-label">Size Options <span class="text-danger">*</span></label>
                                 <div class="col-md-8">
-                                    <select class="form-control aiz-selectpicker" onchange="size_combination()" name="size_options[]" id="size_options" data-selected-text-format="count" data-live-search="true" multiple data-placeholder="{{ Choose Size Options }}" required>
+                                    <select class="form-control aiz-selectpicker" onchange="size_combination()" name="size_options[]" id="size_options" data-selected-text-format="count" data-live-search="true" multiple data-placeholder="Choose Size Options" required>
                                         @foreach ($sizeOptions as $sizeOption)
                                             <option value="{{ $sizeOption->id }}" @if($size_chart->size_options != null && in_array($sizeOption->id, json_decode($size_chart->size_options, true))) selected @endif>{{ $sizeOption->value }}</option>
                                         @endforeach
@@ -131,18 +131,18 @@
                             </div>
                             <!-- Measurement Type -->
                             <div class="form-group row">
-                                <label class="col-md-4 col-from-label">{{ Measurement Type }}</label>
+                                <label class="col-md-4 col-from-label">Measurement Type</label>
                                 <div class="col-md-8">
                                     <label class="aiz-checkbox mr-4">
                                         <input type="checkbox" name="measurement_option[]" value="inch" id="measurement_option_inch" 
                                             onchange="size_combination()" @if (in_array("inch", json_decode($size_chart->measurement_option, true))) checked @endif>
-                                        <span class="has-transition fs-12 fw-normal text-gray-dark hov-text-primary">{{  Inches }}</span>
+                                        <span class="has-transition fs-12 fw-normal text-gray-dark hov-text-primary">Inches</span>
                                         <span class="aiz-square-check"></span>
                                     </label>
                                     <label class="aiz-checkbox">
                                         <input type="checkbox" name="measurement_option[]" value="cen" id="measurement_option_cen" 
                                             onchange="size_combination()" @if (in_array("cen", json_decode($size_chart->measurement_option, true))) checked @endif>
-                                        <span class="has-transition fs-12 fw-normal text-gray-dark hov-text-primary">{{  Centimeter }}</span>
+                                        <span class="has-transition fs-12 fw-normal text-gray-dark hov-text-primary">Centimeter</span>
                                         <span class="aiz-square-check"></span>
                                     </label>
                                 </div>
@@ -154,7 +154,7 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0 h6">{{Size Combination}}</h5>
+                    <h5 class="mb-0 h6">Size Combination</h5>
                 </div>
                 <div class="card-body">
                     <div id="size-combination_body">
@@ -166,7 +166,7 @@
             <!-- Button -->
             <div class="btn-toolbar float-right mb-3" role="toolbar" aria-label="Toolbar with button groups">
                 <div class="btn-group" role="group" aria-label="Second group">
-                    <button type="submit" class="btn btn-success w-230px btn-md rounded-2 fs-6 fw-700 shadow-success">{{ Save }}</button>
+                    <button type="submit" class="btn btn-success w-230px btn-md rounded-2 fs-6 fw-700 shadow-success">Save</button>
                 </div>
             </div>
         </form>

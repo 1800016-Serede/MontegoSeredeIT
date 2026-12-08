@@ -244,26 +244,21 @@ document.addEventListener('DOMContentLoaded', function() {
         const tripType = document.getElementById('trip-type')?.value || 'oneway';
 
         if (tripType === 'multiway') {
-            // Validate each multi-leg has origin, destination and departure date
-            let legs = Array.from(document.querySelectorAll('.multi-leg'));
+            // A leg counts as part of the search only once something is filled
+            // in; an untouched trailing leg is left out instead of blocking it.
+            const allLegs = Array.from(document.querySelectorAll('.multi-leg'));
+            const legs = allLegs.filter(function (leg) {
+                return ['.multi-origin-value', '.multi-destination-value', '.multi-departure-date']
+                    .some(function (sel) {
+                        const el = leg.querySelector(sel);
+                        return el && el.value !== '';
+                    });
+            });
 
-            // Trim trailing empty legs (but keep at least two legs)
-            while (legs.length > 2) {
-                const last = legs[legs.length - 1];
-                const o = last.querySelector('.multi-origin-value')?.value || '';
-                const d = last.querySelector('.multi-destination-value')?.value || '';
-                const dt = last.querySelector('.multi-departure-date')?.value || '';
-                if (!o && !d && !dt) {
-                    // Remove from DOM and the working array
-                    try { last.remove(); } catch (e) { /* ignore */ }
-                    legs.pop();
-                } else {
-                    break;
-                }
+            if (!legs.length) {
+                showFormError(form, 'Please add at least one flight leg for your multi-city trip.');
+                return false;
             }
-
-            // Ensure UI button states and numbering are correct after removals
-            if (typeof updateMultiLegButtons === 'function') updateMultiLegButtons();
 
             for (let i = 0; i < legs.length; i++) {
                 const leg = legs[i];
@@ -271,20 +266,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 const destVal = leg.querySelector('.multi-destination-value')?.value || '';
                 const depDateVal = leg.querySelector('.multi-departure-date')?.value || '';
                 if (!originVal || !destVal || !depDateVal) {
-                    showFormError(form, `Please fill in origin, destination and departure date for Flight ${i+1}.`);
+                    showFormError(form, 'Please fill in origin, destination and departure date for Flight ' + (i + 1) + '.');
+                    return false;
+                }
+                if (originVal === destVal) {
+                    showFormError(form, 'Flight ' + (i + 1) + ': origin and destination must be different.');
                     return false;
                 }
             }
 
-            // Convert any non-YYYY-MM-DD dates in multi-departure-date fields to YYYY-MM-DD
-            document.querySelectorAll('.multi-departure-date').forEach(function(el) {
+            // Normalise any non-YYYY-MM-DD dates
+            document.querySelectorAll('.multi-departure-date').forEach(function (el) {
                 if (el.value && !el.value.match(/^\d{4}-\d{2}-\d{2}$/)) {
                     const d = new Date(el.value);
                     if (!isNaN(d)) el.value = d.toISOString().split('T')[0];
                 }
             });
 
-            // Submit the form to trigger server-side multiway handling
+            // Legs that are not part of this search must not be submitted
+            allLegs.forEach(function (leg) {
+                if (legs.indexOf(leg) !== -1) return;
+                leg.querySelectorAll('input, select').forEach(function (el) { el.disabled = true; });
+            });
+
             form.submit();
             return true;
         }
@@ -492,6 +496,102 @@ document.addEventListener('DOMContentLoaded', function() {
             renumberLegs();
         }
     }
+
+
+    // Swap origin and destination (the button between the two airport fields)
+    document.addEventListener('click', function (e) {
+        const swapBtn = e.target.closest('.way-icon');
+        if (!swapBtn) return;
+        e.preventDefault();
+
+        const pairs = [
+            [document.querySelector('.origin-value'), document.querySelector('.destination-value')],
+            [document.querySelector('input[name="origin_display"]'), document.querySelector('input[name="destination_display"]')],
+            [document.querySelector('.origin-airport'), document.querySelector('.destination-airport')],
+        ];
+
+        pairs.forEach(function (pair) {
+            const a = pair[0];
+            const b = pair[1];
+            if (!a || !b) return;
+            if (a.tagName === 'INPUT') {
+                const tmp = a.value;
+                a.value = b.value;
+                b.value = tmp;
+            } else {
+                const tmp = a.textContent;
+                a.textContent = b.textContent;
+                b.textContent = tmp;
+            }
+        });
+
+        // Clear any validation state and let the airport list search boxes match
+        const originSearch = document.querySelector('.origin-search');
+        const destinationSearch = document.querySelector('.destination-search');
+        if (originSearch) originSearch.value = '';
+        if (destinationSearch) destinationSearch.value = '';
+
+        swapBtn.classList.add('is-swapping');
+        setTimeout(function () { swapBtn.classList.remove('is-swapping'); }, 320);
+    });
+
+
+    // Multi-city legs: every leg is self-contained, so selection, filtering and
+    // the day label are resolved inside the leg that was interacted with.
+    document.addEventListener('click', function (e) {
+        const option = e.target.closest('.multi-leg .airport-option');
+        if (!option) return;
+        e.preventDefault();
+
+        const leg = option.closest('.multi-leg');
+        const isOrigin = !!option.closest('.multi-origin-list');
+        const isDestination = !!option.closest('.multi-destination-list');
+        if (!leg || (!isOrigin && !isDestination)) return;
+
+        const iata = option.dataset.iata || '';
+        const city = option.dataset.city || '';
+        const country = option.dataset.country || '';
+
+        const hidden = leg.querySelector(isOrigin ? '.multi-origin-value' : '.multi-destination-value');
+        const display = leg.querySelector(isOrigin ? 'input[name="multi_origin_display[]"]' : 'input[name="multi_destination_display[]"]');
+        const sub = leg.querySelector(isOrigin ? '.multi-origin-airport' : '.multi-destination-airport');
+
+        if (hidden) hidden.value = iata;
+        if (display) display.value = city + ' (' + iata + ')';
+        if (sub) sub.textContent = country || (iata + ' Airport');
+
+        const menu = option.closest('.dropdown-menu');
+        if (menu && window.bootstrap) {
+            const toggle = menu.previousElementSibling;
+            const instance = bootstrap.Dropdown.getInstance(toggle) || new bootstrap.Dropdown(toggle);
+            instance.hide();
+        }
+    });
+
+    document.addEventListener('input', function (e) {
+        const input = e.target.closest('.multi-leg .multi-origin-search, .multi-leg .multi-destination-search');
+        if (!input) return;
+        const leg = input.closest('.multi-leg');
+        if (!leg) return;
+        const isOrigin = input.classList.contains('multi-origin-search');
+        const list = leg.querySelector(isOrigin ? '.multi-origin-list' : '.multi-destination-list');
+        if (!list) return;
+        const query = input.value.trim().toLowerCase();
+        list.querySelectorAll('li').forEach(function (li) {
+            li.style.display = (!query || li.textContent.toLowerCase().includes(query)) ? '' : 'none';
+        });
+    });
+
+    document.addEventListener('change', function (e) {
+        const input = e.target.closest('.multi-leg .multi-departure-date');
+        if (!input) return;
+        const leg = input.closest('.multi-leg');
+        const label = leg ? leg.querySelector('.multi-departure-day') : null;
+        if (!label) return;
+        const date = new Date(input.value);
+        if (isNaN(date.getTime())) { label.textContent = 'Select date'; return; }
+        label.textContent = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][date.getDay()];
+    });
 
     // Run once in case page loaded with multiway selected
     if (document.getElementById('trip-type') && document.getElementById('trip-type').value === 'multiway') {

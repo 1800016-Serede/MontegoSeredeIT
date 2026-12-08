@@ -3,13 +3,13 @@
     <thead>
         <tr>
             <td width="50%">
-                <span>{{Product}}</span>
+                <span>Product</span>
             </td>
             <td data-breakpoints="lg" width="20%">
-                <span>{{Base Price}}</span>
+                <span>Base Price</span>
             </td>
             <td data-breakpoints="lg" width="30%">
-                <span>{{Added By}}</span>
+                <span>Added By</span>
             </td>
         </tr>
     </thead>

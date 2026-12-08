@@ -5,11 +5,11 @@
         <div class="mb-4 text-left mt-2 mb-3">
             <div class="row align-items-center">
                 <div class="col-md-6">
-                    <h1 class="h3">{{ Add New Digital Product }}</h1>
+                    <h1 class="h3">Add New Digital Product</h1>
                 </div>
                 <div class="col text-right">
                     <a class="btn btn-xs btn-soft-primary" href="javascript:void(0);" onclick="clearTempdata()">
-                        {{ Clear Tempdata }}
+                        Clear Tempdata
                     </a>
                 </div>
             </div>
@@ -40,26 +40,26 @@
     
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ General }}</h5>
+                            <h5 class="mb-0 h6">General</h5>
                         </div>
     
                         <div class="card-body">
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Product Name }} <span class="text-danger">*</span></label>
+                                <label class="col-lg-2 col-from-label">Product Name <span class="text-danger">*</span></label>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="name"
-                                        placeholder="{{ Product Name }}" required>
+                                        placeholder="Product Name" required>
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Product File }}</label>
+                                <label class="col-lg-2 col-from-label">Product File</label>
                                 <div class="col-lg-8">
                                     <div class="input-group" data-toggle="aizuploader" data-multiple="false">
                                         <div class="input-group-prepend">
                                             <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                                {{ Browse }}</div>
+                                                Browse</div>
                                         </div>
-                                        <div class="form-control file-amount">{{ Choose File }}</div>
+                                        <div class="form-control file-amount">Choose File</div>
                                         <input type="hidden" name="file_name" class="selected-files">
                                     </div>
                                     <div class="file-preview box sm">
@@ -67,29 +67,29 @@
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Tags }}</label>
+                                <label class="col-lg-2 col-from-label">Tags</label>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control aiz-tag-input" name="tags[]"
-                                        placeholder="{{ Type to add a tag }}">
+                                        placeholder="Type to add a tag">
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Images }}</h5>
+                            <h5 class="mb-0 h6">Images</h5>
                         </div>
                         <div class="card-body">
                             <div class="form-group row">
                                 <label class="col-md-2 col-form-label"
-                                    for="signinSrEmail">{{ Main Images }}</label>
+                                    for="signinSrEmail">Main Images</label>
                                 <div class="col-md-8">
                                     <div class="input-group" data-toggle="aizuploader" data-type="image" data-multiple="true">
                                         <div class="input-group-prepend">
                                             <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                                {{ Browse }}</div>
+                                                Browse</div>
                                         </div>
-                                        <div class="form-control file-amount">{{ Choose File }}</div>
+                                        <div class="form-control file-amount">Choose File</div>
                                         <input type="hidden" name="photos" class="selected-files">
                                     </div>
                                     <div class="file-preview box sm">
@@ -98,15 +98,15 @@
                             </div>
     
                             <div class="form-group row">
-                                <label class="col-md-2 col-form-label" for="signinSrEmail">{{ Thumbnail Image }}
+                                <label class="col-md-2 col-form-label" for="signinSrEmail">Thumbnail Image
                                     <small>(290x300)</small></label>
                                 <div class="col-md-8">
                                     <div class="input-group" data-toggle="aizuploader" data-type="image" data-multiple="false">
                                         <div class="input-group-prepend">
                                             <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                                {{ Browse }}</div>
+                                                Browse</div>
                                         </div>
-                                        <div class="form-control file-amount">{{ Choose File }}</div>
+                                        <div class="form-control file-amount">Choose File</div>
                                         <input type="hidden" name="thumbnail_img" class="selected-files">
                                     </div>
                                     <div class="file-preview box sm">
@@ -117,41 +117,41 @@
                     </div>
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Meta Tags }}</h5>
+                            <h5 class="mb-0 h6">Meta Tags</h5>
                         </div>
                         <div class="card-body">
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Meta Title }}</label>
+                                <label class="col-lg-2 col-from-label">Meta Title</label>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="meta_title"
-                                        placeholder="{{ Meta Title }}">
+                                        placeholder="Meta Title">
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Description }}</label>
+                                <label class="col-lg-2 col-from-label">Description</label>
                                 <div class="col-lg-8">
                                     <textarea name="meta_description" rows="5" class="form-control"></textarea>
                                 </div>
                             </div>
                             <!--Meta Keywords -->
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Keywords }}</label>
+                                <label class="col-lg-2 col-from-label">Keywords</label>
                                 <div class="col-lg-8">
-                                    <textarea class="resize-off form-control" name="meta_keywords" placeholder="{{Keyword, Keyword}}"></textarea>
-                                    <small class="text-muted">{{ Separate with coma }}</small>                                   
+                                    <textarea class="resize-off form-control" name="meta_keywords" placeholder="Keyword, Keyword"></textarea>
+                                    <small class="text-muted">Separate with coma</small>                                   
                                 </div>
                             </div> 
                             <div class="form-group row">
                                 <label class="col-md-2 col-form-label"
-                                    for="signinSrEmail">{{ Meta Image }}</label>
+                                    for="signinSrEmail">Meta Image</label>
                                 <div class="col-md-8">
                                     <div class="input-group" data-toggle="aizuploader" data-type="image"
                                         data-multiple="false">
                                         <div class="input-group-prepend">
                                             <div class="input-group-text bg-soft-secondary font-weight-medium">
-                                                {{ Browse }}</div>
+                                                Browse</div>
                                         </div>
-                                        <div class="form-control file-amount">{{ Choose File }}</div>
+                                        <div class="form-control file-amount">Choose File</div>
                                         <input type="hidden" name="meta_img" class="selected-files">
                                     </div>
                                     <div class="file-preview box sm">
@@ -163,29 +163,29 @@
     
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Price }}</h5>
+                            <h5 class="mb-0 h6">Price</h5>
                         </div>
                         <div class="card-body">
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Unit price }} <span class="text-danger">*</span></label>
+                                <label class="col-lg-2 col-from-label">Unit price <span class="text-danger">*</span></label>
                                 <div class="col-lg-8">
                                     <input type="number" lang="en" min="0" value="0" step="0.01"
-                                        placeholder="{{ Unit price }}" name="unit_price" class="form-control"
+                                        placeholder="Unit price" name="unit_price" class="form-control"
                                         required>
                                 </div>
                             </div>
                             @if (addon_is_activated('gst_system'))
                             <div class="w-100">
                                 <div class="form-group mb-2 row">
-                                    <label class="col-lg-2 col-from-label">{{HSN Code}}</label>
+                                    <label class="col-lg-2 col-from-label">HSN Code</label>
                                     <div class="col-lg-8">
-                                        <input type="text" lang="en"  placeholder="{{ HSN Code }}" name="hsn_code" class="form-control">
+                                        <input type="text" lang="en"  placeholder="HSN Code" name="hsn_code" class="form-control">
                                     </div>
                                 </div>
                                 <div class="form-group mb-2 row">
-                                    <label class="col-lg-2 col-from-label">{{GST Rate (%)}}</label>
+                                    <label class="col-lg-2 col-from-label">GST Rate (%)</label>
                                     <div class="col-lg-8">
-                                        <input type="number" lang="en" min="0" value="0" step="0.01" placeholder="{{ GST Rate }}" name="gst_rate" class="form-control">
+                                        <input type="number" lang="en" min="0" value="0" step="0.01" placeholder="GST Rate" name="gst_rate" class="form-control">
                                     </div>
                                 </div>
                             </div>
@@ -199,13 +199,13 @@
                                     <div class="col-lg-6">
                                         <input type="hidden" value="{{$tax->id}}" name="tax_id[]">
                                         <input type="number" lang="en" min="0" value="0" step="0.01"
-                                            placeholder="{{ Tax }}" name="tax[]" class="form-control"
+                                            placeholder="Tax" name="tax[]" class="form-control"
                                             required>
                                     </div>
                                     <div class="col-md-2">
                                         <select class="form-control aiz-selectpicker" name="tax_type[]">
-                                            <option value="amount">{{ Flat }}</option>
-                                            <option value="percent">{{ Percent }}</option>
+                                            <option value="amount">Flat</option>
+                                            <option value="percent">Percent</option>
                                         </select>
                                     </div>
                                 </div>
@@ -213,24 +213,24 @@
                             @endif
                             <div class="form-group row">
                                 <label class="col-lg-2 control-label"
-                                    for="start_date">{{ Discount Date Range }}</label>
+                                    for="start_date">Discount Date Range</label>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control aiz-date-range" name="date_range"
-                                        placeholder="{{ Select Date }}" data-time-picker="true" data-format="DD-MM-Y HH:mm:ss"
+                                        placeholder="Select Date" data-time-picker="true" data-format="DD-MM-Y HH:mm:ss"
                                         data-separator=" to " autocomplete="off">
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Discount }}</label>
+                                <label class="col-lg-2 col-from-label">Discount</label>
                                 <div class="col-lg-6">
                                     <input type="number" lang="en" min="0" value="0" step="0.01"
-                                        placeholder="{{ Discount }}" name="discount" class="form-control"
+                                        placeholder="Discount" name="discount" class="form-control"
                                         required>
                                 </div>
                                 <div class="col-md-2">
                                     <select class="form-control aiz-selectpicker" name="discount_type">
-                                        <option value="amount">{{ Flat }}</option>
-                                        <option value="percent">{{ Percent }}</option>
+                                        <option value="amount">Flat</option>
+                                        <option value="percent">Percent</option>
                                     </select>
                                 </div>
                             </div>
@@ -238,32 +238,32 @@
                             <!-- External link -->
                             <div class="form-group row">
                                 <label class="col-lg-2 col-from-label">
-                                    {{External link}}
+                                    External link
                                 </label>
                                 <div class="col-lg-8">
-                                    <input type="text" placeholder="{{ External link }}" value="{{ old('external_link') }}" name="external_link" class="form-control">
-                                    <small class="text-muted">{{Leave it blank if you do not use external site link}}</small>
+                                    <input type="text" placeholder="External link" value="{{ old('external_link') }}" name="external_link" class="form-control">
+                                    <small class="text-muted">Leave it blank if you do not use external site link</small>
                                 </div>
                             </div>
                             <!-- External link button text -->
                             <div class="form-group row">
                                 <label class="col-lg-2 col-from-label">
-                                    {{External link button text}}
+                                    External link button text
                                 </label>
                                 <div class="col-lg-8">
-                                    <input type="text" placeholder="{{ External link button text }}" name="external_link_btn" value="{{ old('external_link_btn') }}" class="form-control">
-                                    <small class="text-muted">{{Leave it blank if you do not use external site link}}</small>
+                                    <input type="text" placeholder="External link button text" name="external_link_btn" value="{{ old('external_link_btn') }}" class="form-control">
+                                    <small class="text-muted">Leave it blank if you do not use external site link</small>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Product Information }}</h5>
+                            <h5 class="mb-0 h6">Product Information</h5>
                         </div>
                         <div class="card-body">
                             <div class="form-group row">
-                                <label class="col-lg-2 col-from-label">{{ Description }}</label>
+                                <label class="col-lg-2 col-from-label">Description</label>
                                 <div class="col-lg-9">
                                     <textarea class="aiz-text-editor" name="description"></textarea>
                                 </div>
@@ -271,20 +271,20 @@
                         </div>
                     </div>
     
-                    {{-- Frequently Bought Products --}}
+                    -- Frequently Bought Products --
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Frequently Bought }}</h5>
+                            <h5 class="mb-0 h6">Frequently Bought</h5>
                         </div>
                         <div class="w-100">
                             <div class="d-flex my-3"> 
                                 <div class="align-items-center d-flex mar-btm ml-4 mr-5 radio">
                                     <input id="fq_bought_select_products" type="radio" name="frequently_bought_selection_type" value="product" onchange="fq_bought_product_selection_type()" checked >
-                                    <label for="fq_bought_select_products" class="fs-6 fw-semibold mb-0 ml-2">{{Select Product}}</label>
+                                    <label for="fq_bought_select_products" class="fs-6 fw-semibold mb-0 ml-2">Select Product</label>
                                 </div>
                                 <div class="radio mar-btm mr-3 d-flex align-items-center">
                                     <input id="fq_bought_select_category" type="radio" name="frequently_bought_selection_type" value="category" onchange="fq_bought_product_selection_type()">
-                                    <label for="fq_bought_select_category" class="fs-6 fw-semibold mb-0 ml-2">{{Select Category}}</label>
+                                    <label for="fq_bought_select_category" class="fs-6 fw-semibold mb-0 ml-2">Select Category</label>
                                 </div>
                             </div>
     
@@ -302,16 +302,16 @@
                                                 class="btn btn-block border border-dashed hov-bg-soft-secondary fs-6 rounded-0 d-flex align-items-center justify-content-center"
                                                 onclick="showFqBoughtProductModal()">
                                                 <i class="fa fa-plus"></i>
-                                                <span class="ml-2">{{ Add More }}</span>
+                                                <span class="ml-2">Add More</span>
                                             </button>
                                         </div>
         
-                                        {{-- Select Category for Frequently Bought Product --}}
+                                        -- Select Category for Frequently Bought Product --
                                         <div class="fq_bought_select_category_div d-none">
                                             <div class="form-group row">
-                                                <label class="col-md-2 col-from-label">{{Category}}</label>
+                                                <label class="col-md-2 col-from-label">Category</label>
                                                 <div class="col-md-10">
-                                                    <select class="form-control aiz-selectpicker" data-placeholder="{{ Select a Category}}" name="fq_bought_product_category_id" data-live-search="true" required>
+                                                    <select class="form-control aiz-selectpicker" data-placeholder="Select a Category" name="fq_bought_product_category_id" data-live-search="true" required>
                                                         @foreach ($categories as $category)
                                                             <option value="{{ $category->id }}">{{ $category->getTranslation('name') }}</option>
                                                             @foreach ($category->childrenCategories as $childCategory)
@@ -333,12 +333,12 @@
                 <div class="col-lg-4">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0 h6">{{ Product Category }}</h5>
+                            <h5 class="mb-0 h6">Product Category</h5>
                             <h6 class="float-right fs-13 mb-0">
-                                {{ Select Main }}
+                                Select Main
                                 <span class="position-relative main-category-info-icon">
                                     <i class="fa fa-question-circle fs-18 text-info"></i>
-                                    <span class="main-category-info bg-soft-info p-2 position-absolute d-none border">{{ This will be used for commission based calculations and homepage category wise product Show. }}</span>
+                                    <span class="main-category-info bg-soft-info p-2 position-absolute d-none border">This will be used for commission based calculations and homepage category wise product Show.</span>
                                 </span>
                             </h6>
                         </div>
@@ -358,7 +358,7 @@
                 </div>
                 <div class="col-12">
                     <div class="float-right mb-3">
-                        <button type="submit" name="button" class="btn btn-primary">{{ Save Product }}</button>
+                        <button type="submit" name="button" class="btn btn-primary">Save Product</button>
                     </div>
                 </div>
             </div>

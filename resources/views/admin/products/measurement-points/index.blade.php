@@ -3,7 +3,7 @@
 @section('content')
     <div class="mb-4 text-left mt-2 mb-3">
         <div class="align-items-center">
-            <h1 class="h3">{{ All Measurement Points }}</h1>
+            <h1 class="h3">All Measurement Points</h1>
         </div>
     </div>
 
@@ -11,7 +11,7 @@
         <div class="@if (auth()->user()->can('add_measurement_points')) col-lg-7 @else col-lg-12 @endif">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0 h6">{{ Measurement Points }}</h5>
+                    <h5 class="mb-0 h6">Measurement Points</h5>
                 </div>
                 <div class="card-body">
                     <table class="table aiz-table mb-0">
@@ -19,7 +19,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>{{ "Name" }}</th>
-                                <th class="text-right">{{ Options }}</th>
+                                <th class="text-right">Options</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -32,7 +32,7 @@
                                             <a class="btn btn-soft-primary btn-icon btn-circle btn-sm"
                                                 href="javascript:void(0);" 
                                                 onclick="edit_measurement_point({{ $measurementPoint->id }})"
-                                                title="{{ Edit }}">
+                                                title="Edit">
                                                 <i class="fa fa-edit"></i>
                                             </a>
                                         @endif
@@ -40,7 +40,7 @@
                                             <a href="#"
                                                 class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete"
                                                 data-href="{{ route('measurement-points.destroy', $measurementPoint->id) }}"
-                                                title="{{ Delete }}">
+                                                title="Delete">
                                                 <i class="fa fa-trash"></i>
                                             </a>
                                         @endif
@@ -59,7 +59,7 @@
             <div class="col-md-5">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0 h6">{{ Add New Measurement Point }}</h5>
+                        <h5 class="mb-0 h6">Add New Measurement Point</h5>
                     </div>
                     <div class="card-body">
                         <!-- Error Meassages -->
@@ -80,7 +80,7 @@
                                     class="form-control" required>
                             </div>
                             <div class="form-group mb-3 text-right">
-                                <button type="submit" class="btn btn-primary">{{ Save }}</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
                             </div>
                         </form>
                     </div>
@@ -99,7 +99,7 @@
             <div class="modal-dialog modal-md modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title h6">{{ Measurement Point Information }}</h4>
+                        <h4 class="modal-title h6">Measurement Point Information</h4>
                         <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
                     </div>
                     <div class="modal-body text-center">
@@ -114,7 +114,7 @@
                                 </div>
                             </div>
                             <div class="form-group mb-0 text-right">
-                                <button type="submit" class="btn btn-primary">{{ Save }}</button>
+                                <button type="submit" class="btn btn-primary">Save</button>
                             </div>
                         </form>
                     </div>

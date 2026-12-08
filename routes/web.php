@@ -1208,7 +1208,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         
         // === PRODUCT SETUP ROUTES ===
         // Categories
-        Route::get('product-categories', function () { return view('admin.products.categories.index'); })->name('product-categories.index');
+        Route::get('product-categories', function () { return view('admin.products.categories.index', ['categories' => \App\Models\Category::orderBy('name')->paginate(25)]); })->name('product-categories.index');
         Route::get('product-categories/create', function () { return view('admin.products.categories.create'); })->name('product-categories.create');
         Route::get('product-categories/{id}/edit', function ($id) { return view('admin.products.categories.edit'); })->name('product-categories.edit');
         
@@ -1250,7 +1250,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         
         // === PRODUCT OPERATIONS ROUTES ===
         // Product Reviews
-        Route::get('product-reviews', function () { return view('admin.products.reviews.index'); })->name('marketplace.reviews.index');
+        Route::get('product-reviews', function () { return view('admin.products.reviews.index', ['reviews' => \App\Models\Review::with('user')->latest()->paginate(25)]); })->name('marketplace.reviews.index');
         Route::get('product-reviews/{id}', function ($id) { return view('admin.products.reviews.show'); })->name('marketplace.reviews.show');
         
         // Smart Bar
@@ -1273,7 +1273,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::patch('products/inventory/{id}', function ($id) { return view('admin.products.inventory.edit'); })->name('marketplace.inventory.update');
         
         // Destinations (Product Related)
-        Route::get('destinations', function () { return view('admin.products.destinations.index'); })->name('destinations.index');
+        Route::get('destinations', function () { return view('admin.products.destinations.index', ['destinations' => \App\Models\ViatorDestination::orderBy('name')->paginate(25)]); })->name('destinations.index');
         Route::get('destinations/create', function () { return view('admin.products.destinations.create'); })->name('destinations.create');
         Route::get('destinations/{id}/edit', function ($id) { return view('admin.products.destinations.edit'); })->name('destinations.edit');
         
@@ -1776,6 +1776,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin/awards')->name('admin.awards
     Route::delete('/categories/{category:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'destroy'])->name('categories.destroy');
 
     Route::get('/categories/{category:id}/nominees', [App\Http\Controllers\Admin\AdminAwardController::class, 'nominees'])->name('nominees');
+    Route::post('/categories/{category:id}/nominees', [App\Http\Controllers\Admin\AdminAwardController::class, 'storeNominee'])->name('nominees.store');
     Route::get('/categories/{category:id}/export', [App\Http\Controllers\Admin\AdminAwardController::class, 'exportVotes'])->name('votes.export');
     Route::post('/categories/{category:id}/packages', [App\Http\Controllers\Admin\AdminAwardController::class, 'storePackage'])->name('packages.store');
 

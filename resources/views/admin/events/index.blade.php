@@ -56,6 +56,10 @@
                                         </td>
                                         <td>
                                             <div class="d-flex gap-1">
+                                                @if($event->has_awards)
+                                                    <a href="{{ route('admin.awards.index', ['event_id' => $event->id]) }}"
+                                                       class="btn btn-sm btn-outline-dark" title="Awards &amp; nominees">🏆</a>
+                                                @endif
                                                 <a href="{{ route('admin.events.tiers', $event) }}" class="btn btn-sm btn-outline-warning" title="Tiers">🎫</a>
                                                 <a href="{{ route('admin.events.generic-tickets.create', $event) }}" class="btn btn-sm btn-outline-success" title="Generic Tickets">🎟</a>
                                                 <a href="{{ route('admin.events.edit', $event) }}" class="btn btn-sm btn-outline-primary" title="Edit">✏️</a>

@@ -4,7 +4,7 @@
     <div class="mb-4 text-left mt-2 mb-3">
         <div class="row align-items-center">
             <div class="col-auto">
-                <h1 class="h3">{{All Size Chart}}</h1>
+                <h1 class="h3">All Size Chart</h1>
             </div>
             @if(true) {{-- Permission: add_size_charts --}}
                 <div class="col text-right">
@@ -19,17 +19,17 @@
 
     <div class="card">
         <div class="card-header">
-            <h5 class="mb-0 h6">{{ All Size Chart }}</h5>
+            <h5 class="mb-0 h6">All Size Chart</h5>
         </div>
         <div class="card-body">
             <table class="table aiz-table mb-0">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>{{ Size Chart }}</th>
-                        <th>{{ Category }}</th>
-                        <th class="text-center">{{ Details }}</th>
-                        <th class="text-right">{{ Options }}</th>
+                        <th>Size Chart</th>
+                        <th>Category</th>
+                        <th class="text-center">Details</th>
+                        <th class="text-right">Options</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -40,17 +40,17 @@
                         <td>{{ $sizeChart->category ? $sizeChart->category->name : '' }}</td>
                         <td class="text-center">
                             <button class="btn btn-info btn-xs" onclick='showSizeChartDetail({{ $sizeChart->id }}, "{{ $sizeChart->name }}")'>
-                                {{ Show }}
+                                Show
                             </button>
                         </td>
                         <td class="text-right">
                             @if(true) {{-- Permission: edit_size_charts --}}
-                                <a class="btn btn-soft-primary btn-icon btn-circle btn-sm" href="{{route('size-charts.edit', $sizeChart->id )}}" title="{{ Edit }}">
+                                <a class="btn btn-soft-primary btn-icon btn-circle btn-sm" href="{{route('size-charts.edit', $sizeChart->id )}}" title="Edit">
                                     <i class="fa fa-edit"></i>
                                 </a>
                             @endif
                             @if(true) {{-- Permission: delete_size_charts --}}
-                                <a href="#" class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete" data-href="{{route('size-charts.destroy', $sizeChart->id)}}" title="{{ Delete }}">
+                                <a href="#" class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete" data-href="{{route('size-charts.destroy', $sizeChart->id)}}" title="Delete">
                                     <i class="fa fa-trash"></i>
                                 </a>
                             @endif

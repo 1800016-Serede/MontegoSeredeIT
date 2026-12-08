@@ -5,24 +5,24 @@
     <div class="col-lg-8 mx-auto">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0 h6">{{Attribute Information}}</h5>
+                <h5 class="mb-0 h6">Attribute Information</h5>
             </div>
             <div class="card-body">
                 <form action="{{ route('attributes.store') }}" method="POST" id="aizSubmitForm">
                     @csrf
                     <div class="form-group mb-3">
-                        <label for="name">{{ Attribute Name }}</label>
+                        <label for="name">Attribute Name</label>
                         <input type="text" placeholder="{{ "Name" }}" id="name" name="name"
                             class="form-control" required>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label>{{ Attribute Value }}</label>
+                        <label>Attribute Value</label>
                         <div id="attribute-wrapper">
                             <div class="row gutters-5 mb-2 attribute-row">
                                 <div class="col">
                                     <div class="form-group">
-                                        <input type="text" class="form-control" placeholder="{{Enter Attribute Value}}" name="attribute_values[]" maxlength="60" required>
+                                        <input type="text" class="form-control" placeholder="Enter Attribute Value" name="attribute_values[]" maxlength="60" required>
                                     </div>
                                 </div>
                                 <div class="col-auto">
@@ -39,7 +39,7 @@
                         </div>
                     </div>
                     <div class="form-group mb-3 text-right">
-                        <button type="submit" class="btn btn-primary">{{ Save }}</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
             </div>
