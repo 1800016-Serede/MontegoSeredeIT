@@ -14,11 +14,13 @@ class FlutterwaveService
 
     public function __construct()
     {
-        $this->secretKey = $this->getConfig('secret_key');
-        $this->publicKey = $this->getConfig('public_key');
-        $this->encryptionKey = $this->getConfig('encryption_key');
-        
-        $environment = $this->getConfig('environment', 'sandbox');
+        // Cast to string: a missing key must leave the gateway unconfigured,
+        // not throw a TypeError while the container builds this service.
+        $this->secretKey = (string) $this->getConfig('secret_key');
+        $this->publicKey = (string) $this->getConfig('public_key');
+        $this->encryptionKey = (string) $this->getConfig('encryption_key');
+
+        $environment = (string) $this->getConfig('environment', 'sandbox');
         $this->baseUrl = $environment === 'production' 
             ? 'https://api.flutterwave.com/v3'
             : 'https://api.flutterwave.com/v3'; // Flutterwave uses same URL for both

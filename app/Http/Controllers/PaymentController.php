@@ -199,6 +199,8 @@ class PaymentController extends Controller
                         $details['mpesa_request'] = [
                             'checkout_request_id' => $data['CheckoutRequestID'] ?? null,
                             'merchant_request_id' => $data['MerchantRequestID'] ?? null,
+                            'amount' => (int) $amount,
+                            'phone' => $phone,
                             'initiated_at' => date('c'),
                         ];
                         $booking->details = $details;
@@ -498,67 +500,128 @@ class PaymentController extends Controller
 
         $checkoutRequestID = $stk['CheckoutRequestID'] ?? null;
         $merchantRequestID = $stk['MerchantRequestID'] ?? null;
-        $resultCode = $stk['ResultCode'] ?? null;
 
         // Find booking by matching checkoutRequestID stored earlier
         if ($checkoutRequestID) {
             $booking = \App\Models\Booking::whereJsonContains('details->mpesa_request->checkout_request_id', $checkoutRequestID)->first();
+
             if ($booking) {
                 $details = $booking->details ?? [];
+                $stored  = $details['mpesa_request'] ?? [];
+
+                // Already paid: acknowledge and stop, so a replayed callback
+                // cannot re-confirm or re-email a booking.
+                if (($details['payment']['provider'] ?? null) === 'mpesa'
+                    && !empty($details['payment']['paid_at'])) {
+                    Log::info('M-Pesa callback: booking already paid', ['booking_id' => $booking->id]);
+                    return response()->json(['status' => 'ok']);
+                }
+
+                // Never trust the posted ResultCode. Confirm with Daraja that
+                // this checkout id was actually paid, and that the amount
+                // collected is the amount we asked for.
+                $verifier = app(\App\Services\PaymentCallbackVerifier::class);
+
+                $expectedAmount = isset($stored['amount']) ? (float) $stored['amount'] : null;
+
+                if ($expectedAmount === null) {
+                    // Older bookings did not record the amount, so the amount
+                    // gate cannot be applied. Daraja confirmation still is.
+                    Log::warning('M-Pesa callback: booking has no stored amount, verifying with Daraja only', [
+                        'booking_id'  => $booking->id,
+                        'checkout_id' => $checkoutRequestID,
+                    ]);
+                }
+
+                $verification = $verifier->verifyMpesaStk($stk, $stored['checkout_request_id'] ?? null, $expectedAmount);
+
                 $details['mpesa_response'] = $stk;
-                if ($resultCode === 0) {
-                    // capture payment details
-                    $details['payment'] = $details['payment'] ?? [];
-                    $details['payment']['provider'] = 'mpesa';
-                    $details['payment']['checkout_request_id'] = $checkoutRequestID;
-                    $details['payment']['merchant_request_id'] = $merchantRequestID;
-                    $details['payment']['paid_at'] = date('c');
+                $details['mpesa_verification'] = $verification;
+
+                if (!$verification['verified']) {
+                    if ($verification['status'] === 'failed') {
+                        $details['payment'] = array_merge($details['payment'] ?? [], [
+                            'provider'    => 'mpesa',
+                            'failed_at'   => date('c'),
+                            'failure'     => $verification['reason'],
+                        ]);
+                    }
+
                     $booking->details = $details;
                     $booking->save();
 
-                    // Check if this is a vacation package booking
-                    $packageType = $details['package_type'] ?? ($details['type'] ?? null);
-                    
-                    if ($packageType === 'vacation_package') {
-                        // Use BookingFinalizerService to finalize with Duffel/Amadeus APIs
-                        try {
-                            $finalizerService = app(\App\Services\BookingFinalizerService::class);
-                            $finalizerService->finalizeVacationPackageBooking($booking, [
-                                'provider' => 'mpesa',
-                                'checkout_request_id' => $checkoutRequestID,
-                                'merchant_request_id' => $merchantRequestID,
-                            ]);
-                        } catch (\Exception $e) {
-                            Log::error('Failed to finalize vacation package booking: ' . $e->getMessage(), [
-                                'booking_id' => $booking->id,
-                                'mpesa_checkout_id' => $checkoutRequestID,
-                            ]);
-                        }
-                    } else {
-                        // Standard booking - just confirm
-                        $booking->status = 'confirmed';
-                        $booking->save();
+                    Log::warning('M-Pesa callback not confirmed', [
+                        'booking_id' => $booking->id,
+                        'status'     => $verification['status'],
+                        'reason'     => $verification['reason'],
+                    ]);
 
-                        // send confirmation email
-                        try {
-                            if (!empty($booking->details['billing']['email'])) {
-                                Mail::to($booking->details['billing']['email'])->queue(new BookingConfirmation($booking));
-                            }
-                        } catch (\Exception $e) {
-                            Log::error('Failed to queue booking confirmation after M-Pesa callback: ' . $e->getMessage());
-                        }
+                    return response()->json(['status' => 'ok']);
+                }
+
+                $details['payment'] = $details['payment'] ?? [];
+                $details['payment']['provider'] = 'mpesa';
+                $details['payment']['checkout_request_id'] = $checkoutRequestID;
+                $details['payment']['merchant_request_id'] = $merchantRequestID;
+                $details['payment']['receipt'] = $verification['receipt'];
+                $details['payment']['amount'] = $verification['amount'];
+                $details['payment']['verified_by'] = 'daraja_query';
+                $details['payment']['paid_at'] = date('c');
+                $booking->details = $details;
+                $booking->save();
+
+                // Check if this is a vacation package booking
+                $packageType = $details['package_type'] ?? ($details['type'] ?? null);
+
+                if ($packageType === 'vacation_package') {
+                    // Use BookingFinalizerService to finalize with Duffel/Amadeus APIs
+                    try {
+                        $finalizerService = app(\App\Services\BookingFinalizerService::class);
+                        $finalizerService->finalizeVacationPackageBooking($booking, [
+                            'provider' => 'mpesa',
+                            'checkout_request_id' => $checkoutRequestID,
+                            'merchant_request_id' => $merchantRequestID,
+                        ]);
+                    } catch (\Exception $e) {
+                        Log::error('Failed to finalize vacation package booking: ' . $e->getMessage(), [
+                            'booking_id' => $booking->id,
+                            'mpesa_checkout_id' => $checkoutRequestID,
+                        ]);
                     }
                 } else {
-                    // store failure
-                    $booking->details = $details;
+                    // Standard booking - just confirm
+                    $booking->status = 'confirmed';
                     $booking->save();
+
+                    // send confirmation email
+                    try {
+                        if (!empty($booking->details['billing']['email'])) {
+                            Mail::to($booking->details['billing']['email'])->queue(new BookingConfirmation($booking));
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('Failed to queue booking confirmation after M-Pesa callback: ' . $e->getMessage());
+                    }
                 }
             }
         }
 
         return response()->json(['status' => 'ok']);
     }
-    
+
+    /**
+     * Read a value from Daraja's CallbackMetadata item list.
+     */
+    protected function mpesaMetadataValue(array $stk, string $name): mixed
+    {
+        foreach ($stk['CallbackMetadata']['Item'] ?? [] as $item) {
+            if (($item['Name'] ?? null) === $name) {
+                return $item['Value'] ?? null;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Initialize Flutterwave payment
      */
