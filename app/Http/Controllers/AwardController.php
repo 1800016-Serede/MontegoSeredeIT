@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AwardCategory;
+use App\Models\Event;
+use App\Services\AwardVoteService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Public awards pages: category overview, nominee leaderboard, nominations.
+ */
+class AwardController extends Controller
+{
+    public function __construct(
+        protected AwardVoteService $awardVotes,
+    ) {}
+
+    /**
+     * GET /events/{event}/awards
+     */
+    public function index(Event $event)
+    {
+        $this->guardEvent($event);
+
+        $categories = $event->awardCategories()
+            ->where('is_active', true)
+            ->with(['approvedNominees' => fn ($q) => $q->limit(3)])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        if ($categories->isEmpty()) {
+            abort(404);
+        }
+
+        $totalVotes = $event->awardCategories()
+            ->join('award_nominees', 'award_nominees.award_category_id', '=', 'award_categories.id')
+            ->sum('award_nominees.votes_count');
+
+        return view('awards.index', compact('event', 'categories', 'totalVotes'));
+    }
+
+    /**
+     * GET /events/{event}/awards/{category}
+     */
+    public function show(Event $event, string $category)
+    {
+        $this->guardEvent($event);
+
+        $awardCategory = $this->resolveCategory($event, $category);
+
+        $nominees = $awardCategory->approvedNominees()->get();
+
+        $packages = $awardCategory->effectiveVotePackages();
+
+        return view('awards.category', [
+            'event'         => $event,
+            'category'      => $awardCategory,
+            'nominees'      => $nominees,
+            'packages'      => $packages,
+            'leaderboard'   => $nominees->take(10),
+            'totalVotes'    => $nominees->sum('votes_count'),
+            'votingOpen'    => $awardCategory->votingOpen(),
+            'nominationsOpen' => $awardCategory->nominationsOpen(),
+        ]);
+    }
+
+    /**
+     * GET /events/{event}/awards/{category}/nominate
+     */
+    public function createNomination(Event $event, string $category)
+    {
+        $this->guardEvent($event);
+
+        $awardCategory = $this->resolveCategory($event, $category);
+
+        if (!$awardCategory->nominationsOpen()) {
+            return redirect()
+                ->route('awards.category', ['event' => $event->slug, 'category' => $awardCategory->slug])
+                ->with('error', 'Nominations are closed for this category.');
+        }
+
+        return view('awards.nominate', [
+            'event'    => $event,
+            'category' => $awardCategory,
+        ]);
+    }
+
+    /**
+     * POST /events/{event}/awards/{category}/nominate
+     */
+    public function storeNomination(Event $event, string $category, Request $request)
+    {
+        $this->guardEvent($event);
+
+        $awardCategory = $this->resolveCategory($event, $category);
+
+        if (!$awardCategory->nominationsOpen()) {
+            return back()->withErrors(['general' => 'Nominations are closed for this category.'])->withInput();
+        }
+
+        $validator = Validator::make($request->all(), [
+            'name'             => ['required', 'string', 'max:150'],
+            'organisation'     => ['nullable', 'string', 'max:150'],
+            'role_title'       => ['nullable', 'string', 'max:150'],
+            'bio'              => ['nullable', 'string', 'max:1500'],
+            'image'            => ['nullable', 'string', 'max:500'],
+            'contact_email'    => ['nullable', 'email', 'max:190'],
+            'contact_phone'    => ['nullable', 'string', 'max:30'],
+            'nominator_name'   => ['required', 'string', 'max:150'],
+            'nominator_email'  => ['required', 'email', 'max:190'],
+            'nominator_phone'  => ['required', 'string', 'regex:/^(\+?254|0)[17]\d{8}$/'],
+            'payment_method'   => ['nullable', 'in:mpesa,card'],
+            'consent'          => ['accepted'],
+        ], [
+            'nominator_phone.regex' => 'Please enter a valid Kenyan phone number (e.g. 0712345678).',
+            'consent.accepted'      => 'Please confirm you have permission to nominate this person or business.',
+        ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        try {
+            $nominee = $this->awardVotes->submitNomination($awardCategory, $validator->validated());
+        } catch (\Throwable $e) {
+            Log::error('Nomination failed', [
+                'category' => $awardCategory->id,
+                'error'    => $e->getMessage(),
+            ]);
+
+            return back()->withErrors(['general' => $e->getMessage()])->withInput();
+        }
+
+        $categoryUrl = route('awards.category', ['event' => $event->slug, 'category' => $awardCategory->slug]);
+
+        // Free nominations: done.
+        if (!$awardCategory->requires_nomination_payment) {
+            return redirect($categoryUrl)->with(
+                'success',
+                $awardCategory->require_approval
+                    ? 'Nomination received. It will appear on the ballot once approved.'
+                    : 'Nomination received and added to the ballot.'
+            );
+        }
+
+        // Paid nomination: collect the fee before it is considered submitted.
+        $method = $request->get('payment_method', 'mpesa');
+
+        if ($method === 'card') {
+            $url = $this->awardVotes->createNominationStripeSession($nominee);
+
+            if (!$url) {
+                return redirect($categoryUrl)->with('error', 'Card payment is not available right now. Please try M-Pesa.');
+            }
+
+            return redirect()->away($url);
+        }
+
+        $result = $this->awardVotes->initiateNominationMpesa($nominee);
+
+        if (!($result['success'] ?? false)) {
+            return redirect($categoryUrl)->with('error', $result['message'] ?? 'M-Pesa payment could not be started.');
+        }
+
+        return redirect()
+            ->route('awards.payment.pending', ['ref' => $nominee->nomination_ref])
+            ->with('pending_message', 'Approve the M-Pesa prompt on your phone to submit your nomination.');
+    }
+
+    // -------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------
+    protected function guardEvent(Event $event): void
+    {
+        if (!$event->is_active) {
+            abort(404);
+        }
+    }
+
+    protected function resolveCategory(Event $event, string $slug): AwardCategory
+    {
+        $category = $event->awardCategories()->where('slug', $slug)->first();
+
+        if (!$category || !$category->is_active) {
+            abort(404);
+        }
+
+        return $category;
+    }
+}
