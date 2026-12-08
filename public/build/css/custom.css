@@ -1,0 +1,70 @@
+/**
+ * Custom CSS Overrides
+ * Add custom styles here to override default theme styles
+ */
+
+/* Travel Info Mega Menu Fix - Prevent Overlapping */
+@media (min-width: 992px) {
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu {
+        min-width: 800px !important;
+        width: auto;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu .megamenu-wrapper {
+        padding: 20px 15px;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu .megamenu-wrapper .row {
+        margin: 0 -10px;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu .megamenu-wrapper .row > div {
+        padding: 0 15px;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu h6 {
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu ul li {
+        margin-bottom: 10px;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu ul li a {
+        font-size: 13px;
+        display: block;
+        white-space: nowrap;
+    }
+}
+
+/* Mobile responsiveness for Travel Info menu */
+@media (max-width: 991px) {
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu .megamenu-wrapper .row > div {
+        margin-bottom: 20px;
+    }
+    
+    header .main-menu-wrapper .main-nav > li.mega-innermenu > ul.mega-submenu h6 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+}
+
+/* Fix corrupted unicode characters in active nav indicator */
+header .header-nav .main-menu-wrapper .main-nav > li.active > a::after {
+    content: "\2022 \2022 \2022" !important; /* Three bullet points using unicode escape */
+    font-size: 8px !important;
+    letter-spacing: 2px;
+}
