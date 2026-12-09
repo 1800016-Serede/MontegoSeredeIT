@@ -78,7 +78,9 @@ class AwardController extends Controller
         $categories = AwardCategory::query()
             ->where('is_active', true)
             ->whereHas('event', fn ($q) => $q->where('is_active', true))
-            ->with(['event', 'approvedNominees' => fn ($q) => $q->limit(3)])
+            // The hub shows a row of nominee avatars per category, so eight
+            // keeps a full row without loading every ballot.
+            ->with(['event', 'approvedNominees' => fn ($q) => $q->limit(8)])
             ->withCount('approvedNominees')
             ->orderBy('sort_order')
             ->orderBy('name')
