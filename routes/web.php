@@ -1670,6 +1670,10 @@ Route::prefix('events/{event:slug}/awards')->name('awards.')->group(function () 
         ->middleware('throttle:10,1')
         ->name('nominate.store');
 
+    // Vote checkout: choose votes, then pay.
+    Route::get('/{category}/vote/{nominee}', [App\Http\Controllers\AwardVoteController::class, 'create'])
+        ->name('vote.create');
+
     // Category ballot
     Route::get('/{category}', [App\Http\Controllers\AwardController::class, 'show'])->name('category');
     Route::post('/{category}/vote', [App\Http\Controllers\AwardVoteController::class, 'store'])

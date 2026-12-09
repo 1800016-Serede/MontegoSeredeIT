@@ -322,6 +322,21 @@ class AwardCategory extends Model
         return round($votes * (float) $this->vote_price, 2);
     }
 
+    /**
+     * Turn a "pay any amount" figure into whole votes at the per-vote rate.
+     * Anything below one vote is rejected by the caller.
+     */
+    public function votesForAmount(float $amount): int
+    {
+        $price = (float) $this->vote_price;
+
+        if ($price <= 0) {
+            return 0;
+        }
+
+        return (int) floor(round($amount, 2) / $price);
+    }
+
     // -------------------------------------------------------
     // Scopes
     // -------------------------------------------------------
