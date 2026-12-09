@@ -1,0 +1,127 @@
+/* ------------------------------------------------------------------
+   Solid header for pages whose top area is light.
+
+   The site header is an absolute overlay written for a dark hero: white
+   text, white logo, transparent background. On pages that start with a
+   white or near-white background (award vote checkout, payment status)
+   that header is invisible, so those pages add .header-solid to <body>
+   and get a normal white bar with dark text instead.
+   ------------------------------------------------------------------ */
+
+body.header-solid .main-header {
+    position: relative;
+    background: #ffffff;
+    border-bottom: 1px solid #eceff4;
+    box-shadow: 0 10px 30px rgba(16, 24, 40, .05);
+}
+
+body.header-solid .main-header .header-topbar {
+    background: #f8fafc;
+    border-bottom: 1px solid #eef1f6;
+}
+
+body.header-solid .main-header .header-topbar p {
+    color: #4e5561;
+}
+
+body.header-solid .main-header .header-topbar p i {
+    color: #8a94a3;
+}
+
+body.header-solid .main-header .header-topbar a,
+body.header-solid .main-header .header-topbar .dropdown-toggle {
+    color: #111827;
+}
+
+body.header-solid .main-header > header {
+    background: #ffffff;
+}
+
+/* dark logo on the light bar, light logo when the page is in dark mode */
+body.header-solid .header-logo.logo-white { display: none; }
+body.header-solid .header-logo.logo-dark { display: block; }
+
+/* the template colours the desktop menu through four class levels, so match it */
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a,
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a span,
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a:hover,
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a:focus {
+    color: #111827;
+}
+
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a i {
+    color: #656b76;
+}
+
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li:hover > a,
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li.active > a,
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li:hover > a span,
+body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li.active > a span {
+    color: #cf3425;
+}
+
+body.header-solid .main-header .header-btn a,
+body.header-solid .main-header .header-btn .theme-toggle,
+body.header-solid .main-header .header-btn .btn,
+body.header-solid .main-header .header-btn .wishlist-btn,
+body.header-solid .main-header .header__hamburger,
+body.header-solid .main-header .header__hamburger a {
+    color: #111827;
+}
+
+body.header-solid .main-header .header-btn .btn-primary,
+body.header-solid .main-header .header-btn .btn-dark {
+    color: #ffffff;
+}
+
+body.header-solid .header__hamburger .sidebar-menu,
+body.header-solid .header-btn .theme-toggle,
+body.header-solid .header-btn a,
+body.header-solid .header-btn .profile-dropdown > a {
+    color: #111827;
+}
+
+body.header-solid .main-menu-wrapper .main-nav > li > a::before,
+body.header-solid .main-menu-wrapper .main-nav > li > a::after {
+    background: #cf3425;
+}
+
+@media (max-width: 991.98px) {
+    body.header-solid .main-header .header-topbar {
+        display: none;
+    }
+}
+
+/* ---------- dark mode ---------- */
+[data-theme-mode="dark"] body.header-solid .main-header {
+    background: #10131a;
+    border-bottom-color: rgba(255, 255, 255, .08);
+    box-shadow: none;
+}
+
+[data-theme-mode="dark"] body.header-solid .main-header .header-topbar {
+    background: #0b0e14;
+    border-bottom-color: rgba(255, 255, 255, .06);
+}
+
+[data-theme-mode="dark"] body.header-solid .main-header .header-topbar p,
+[data-theme-mode="dark"] body.header-solid .main-header .header-topbar a {
+    color: rgba(255, 255, 255, .78);
+}
+
+[data-theme-mode="dark"] body.header-solid .main-header > header {
+    background: #10131a;
+}
+
+[data-theme-mode="dark"] body.header-solid .header-logo.logo-white { display: block; }
+[data-theme-mode="dark"] body.header-solid .header-logo.logo-dark { display: none; }
+
+[data-theme-mode="dark"] body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a,
+[data-theme-mode="dark"] body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li > a span,
+[data-theme-mode="dark"] body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li:hover > a,
+[data-theme-mode="dark"] body.header-solid .main-header .header-nav .main-menu-wrapper .main-nav > li.active > a,
+[data-theme-mode="dark"] body.header-solid .header-btn a,
+[data-theme-mode="dark"] body.header-solid .header-btn .theme-toggle,
+[data-theme-mode="dark"] body.header-solid .header__hamburger .sidebar-menu {
+    color: #ffffff;
+}

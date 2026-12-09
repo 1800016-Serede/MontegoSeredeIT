@@ -2,6 +2,7 @@
 @extends('layout.mainlayout')
 
 @section('meta_description', 'Vote for ' . $nominee->name . ' in ' . $category->name . ' at ' . $event->name . '.')
+@section('body_class', 'header-solid')
 
 @section('content')
 <style>
@@ -19,7 +20,7 @@
 body { background: var(--pv-bg); }
 
 /* ---------- shell ---------- */
-.pv-wrap { max-width: 1080px; margin: 0 auto; padding: 104px 20px 72px; }
+.pv-wrap { max-width: 1080px; margin: 0 auto; padding: 30px 20px 72px; }
 .pv-crumb { font-size: .82rem; color: var(--pv-muted); margin-bottom: 14px; }
 .pv-crumb a { color: var(--pv-sub); text-decoration: none; }
 .pv-crumb a:hover { color: var(--pv-ink); }

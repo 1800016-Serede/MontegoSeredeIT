@@ -1,10 +1,12 @@
 <?php $page = "events"; ?>
 @extends('layout.mainlayout')
 
+@section('body_class', 'header-solid')
+
 @section('content')
 <style>
 body { background: #f8f9fc; }
-.aw-wrap { padding: 130px 0 90px; }
+.aw-wrap { padding: 40px 0 90px; }
 .aw-panel {
     background: #fff; border: 1px solid #e9ebf0; border-radius: 18px;
     padding: 36px 28px; max-width: 560px; margin: 0 auto; text-align: center;
