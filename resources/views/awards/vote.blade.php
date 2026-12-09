@@ -488,9 +488,33 @@ body { background: var(--pv-bg); }
 
     var state = { custom: false, votes: 0, price: 0, amount: 0 };
     var first = packages[0];
-    state.votes = first ? first.votes : minVotes;
-    state.price = first ? Number(first.price) : votePrice * minVotes;
+
+    if (first) {
+        state.votes = first.votes;
+        state.price = Number(first.price);
+    } else if (customTier) {
+        // No bundles: the voter must type an amount, so nothing is chosen yet.
+        state.custom = true;
+    } else {
+        state.votes = minVotes;
+        state.price = votePrice * minVotes;
+    }
+
     paint(state);
+
+    // Arriving from a failed payment with the same number of votes.
+    var preselect = Number(@json($preselectVotes ?? 0));
+    if (preselect > 0 && preselect !== state.votes) {
+        var preset = priceFor(preselect);
+        var presetRow = tiers.filter(function (t) { return Number(t.dataset.votes) === preselect; })[0];
+
+        if (presetRow) {
+            paint({ custom: false, votes: preselect, price: preset, amount: 0 });
+        } else if (customTier) {
+            if (amount) amount.value = preset;
+            paint({ custom: true, votes: preselect, price: preset, amount: preset });
+        }
+    }
 
     tiers.forEach(function (tier) {
         tier.addEventListener('click', function (e) {

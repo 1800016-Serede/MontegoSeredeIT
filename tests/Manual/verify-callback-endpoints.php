@@ -124,6 +124,7 @@ Schema::create('award_votes', function (Blueprint $t) {
     $t->string('payment_method')->nullable();
     $t->string('payment_reference')->nullable();
     $t->string('payment_status')->default('pending');
+    $t->string('failure_reason')->nullable();
     $t->string('status')->default('pending');
     $t->boolean('counted')->default(false);
     $t->text('gateway_payload')->nullable();
