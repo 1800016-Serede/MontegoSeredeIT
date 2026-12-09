@@ -28,8 +28,9 @@
 @endif
 </head>
 
+@php $__bodyClass = trim(View::yieldContent('body_class')); @endphp
 @if(!Route::is(['login','register','forgot-password','change-password','error-404','error-500','under-maintenance','coming-soon']))
-<body @class(['mm-admin' => $__isAdminPage])>
+<body @class(['mm-admin' => $__isAdminPage, $__bodyClass => $__bodyClass !== ''])>
 @endif
 
 @if(Route::is(['index','index-2','index-3','index-4','index-5','index-6', 'index-7']))

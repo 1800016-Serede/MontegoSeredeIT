@@ -83,5 +83,6 @@
 
     <!-- Custom Overrides -->
     <link rel="stylesheet" href="{{URL::asset('build/css/custom.css')}}">
+    <link rel="stylesheet" href="{{URL::asset('build/css/header-solid.css')}}">
 
     @stack('styles')
