@@ -80,6 +80,8 @@ class AwardVoteController extends Controller
             'votePrice'      => (float) ($awardCategory->vote_price ?: 0),
             'currency'       => $awardCategory->currency ?: 'KES',
             'isFree'         => (bool) $awardCategory->is_free_voting,
+            // "Try again" from a failed payment comes back with the same count.
+            'preselectVotes' => min($maxVotes, max(0, (int) request()->query('votes', 0))),
         ]);
     }
 
@@ -192,10 +194,101 @@ class AwardVoteController extends Controller
             abort(404);
         }
 
+        $record = $resolved['model'];
+        $record->loadMissing('category.event');
+
         return view('awards.pending', [
-            'ref'    => $ref,
-            'type'   => $resolved['type'],
-            'record' => $resolved['model'],
+            'ref'      => $ref,
+            'type'     => $resolved['type'],
+            'record'   => $record,
+            'state'    => $this->paymentState($record, $resolved['type']),
+            'reason'   => $this->paymentFailureReason($record, $resolved['type']),
+            'backUrl'  => $this->paymentBackUrl($record, $resolved['type']),
+            'retryUrl' => $this->paymentRetryUrl($record, $resolved['type']),
+        ]);
+    }
+
+    /**
+     * paid | failed | pending, for both votes and nominations.
+     */
+    protected function paymentState($record, string $type): string
+    {
+        $paid = $type === 'vote'
+            ? ($record->payment_status === 'paid' || $record->status === 'completed')
+            : (bool) $record->is_paid;
+
+        if ($paid) {
+            return 'paid';
+        }
+
+        $failed = $type === 'vote'
+            ? ($record->status === 'failed' || $record->payment_status === 'failed')
+            : ($record->status === 'rejected' || $record->payment_status === 'failed');
+
+        return $failed ? 'failed' : 'pending';
+    }
+
+    protected function paymentFailureReason($record, string $type): ?string
+    {
+        if ($this->paymentState($record, $type) !== 'failed') {
+            return null;
+        }
+
+        $reason = $type === 'vote'
+            ? ($record->failure_reason ?? null)
+            : ($record->rejection_reason ?? null);
+
+        return $reason ?: null;
+    }
+
+    protected function paymentBackUrl($record, string $type): string
+    {
+        $category = $record->category ?? null;
+
+        if ($category && $category->event) {
+            return route('awards.category', [
+                'event'    => $category->event->slug,
+                'category' => $category->slug,
+            ]);
+        }
+
+        return route('awards.hub');
+    }
+
+    /**
+     * Where a voter goes to start the payment again. Null when the window has
+     * closed in the meantime, so the page does not offer a dead end.
+     */
+    protected function paymentRetryUrl($record, string $type): ?string
+    {
+        $category = $record->category ?? null;
+
+        if (!$category || !$category->event) {
+            return null;
+        }
+
+        if ($type === 'vote') {
+            $nominee = $record->nominee ?? null;
+
+            if (!$nominee || !$category->votingOpen()) {
+                return null;
+            }
+
+            return route('awards.vote.create', [
+                'event'    => $category->event->slug,
+                'category' => $category->slug,
+                'nominee'  => $nominee->id,
+                'votes'    => (int) $record->votes,
+            ]);
+        }
+
+        if (!$category->nominationsOpen()) {
+            return null;
+        }
+
+        return route('awards.nominate', [
+            'event'    => $category->event->slug,
+            'category' => $category->slug,
         ]);
     }
 
@@ -217,16 +310,22 @@ class AwardVoteController extends Controller
 
             $vote = $this->reconcileVote($vote);
 
+            $state = $this->paymentState($vote, 'vote');
+
             return response()->json([
                 'found'          => true,
                 'type'           => 'vote',
+                'state'          => $state,
                 'status'         => $vote->status,
                 'payment_status' => $vote->payment_status,
                 'votes'          => $vote->votes,
                 'nominee'        => $vote->nominee?->name,
                 'category'       => $vote->category?->name,
                 'votes_count'    => $vote->nominee?->votes_count,
-                'redirect'       => $vote->status === 'completed'
+                'reason'         => $this->paymentFailureReason($vote, 'vote'),
+                'retry'          => $state === 'failed' ? $this->paymentRetryUrl($vote, 'vote') : null,
+                'back'           => $this->paymentBackUrl($vote, 'vote'),
+                'redirect'       => $state === 'paid'
                     ? route('awards.category', [
                         'event'    => $vote->category?->event?->slug,
                         'category' => $vote->category?->slug,
@@ -241,14 +340,20 @@ class AwardVoteController extends Controller
 
         $nominee = $this->reconcileNomination($nominee);
 
+        $state = $this->paymentState($nominee, 'nomination');
+
         return response()->json([
             'found'          => true,
             'type'           => 'nomination',
+            'state'          => $state,
             'status'         => $nominee->status,
             'payment_status' => $nominee->payment_status,
             'nominee'        => $nominee->name,
             'category'       => $nominee->category?->name,
-            'redirect'       => $nominee->is_paid
+            'reason'         => $this->paymentFailureReason($nominee, 'nomination'),
+            'retry'          => $state === 'failed' ? $this->paymentRetryUrl($nominee, 'nomination') : null,
+            'back'           => $this->paymentBackUrl($nominee, 'nomination'),
+            'redirect'       => $state === 'paid'
                 ? route('awards.category', [
                     'event'    => $nominee->category?->event?->slug,
                     'category' => $nominee->category?->slug,

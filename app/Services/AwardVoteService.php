@@ -10,6 +10,7 @@ use App\Mail\AwardVoteReceipt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -509,10 +510,18 @@ class AwardVoteService
             return;
         }
 
-        $vote->update([
+        $attributes = [
             'payment_status' => 'failed',
             'status'         => 'failed',
-        ]);
+        ];
+
+        // The reason column arrives with migration 2026_12_09_000006; a vote
+        // must still be marked failed if that has not been run yet.
+        if (Schema::hasColumn($vote->getTable(), 'failure_reason')) {
+            $attributes['failure_reason'] = Str::limit($reason, 240);
+        }
+
+        $vote->update($attributes);
 
         Log::warning('Award vote failed', ['vote_ref' => $vote->vote_ref, 'reason' => $reason]);
     }

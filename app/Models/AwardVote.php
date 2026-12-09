@@ -25,6 +25,7 @@ class AwardVote extends Model
         'payment_method',
         'payment_reference',
         'payment_status',
+        'failure_reason',
         'status',
         'counted',
         'gateway_payload',
