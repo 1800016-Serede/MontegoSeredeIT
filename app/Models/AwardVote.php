@@ -31,6 +31,9 @@ class AwardVote extends Model
         'ip_address',
         'user_agent',
         'paid_at',
+        'flagged_at',
+        'flagged_by',
+        'flag_reason',
     ];
 
     protected $casts = [
@@ -88,6 +91,62 @@ class AwardVote extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(AwardVotePackage::class, 'award_vote_package_id');
+    }
+
+    // -------------------------------------------------------
+    // Display
+    // -------------------------------------------------------
+    /**
+     * 254725382392 and 0725382392 both read as 0725 382 392.
+     */
+    public function getFormattedPhoneAttribute(): ?string
+    {
+        $raw = preg_replace('/\D+/', '', (string) $this->voter_phone);
+
+        if ($raw === '') {
+            return $this->voter_phone;
+        }
+
+        if (str_starts_with($raw, '254') && strlen($raw) === 12) {
+            $raw = '0' . substr($raw, 3);
+        }
+
+        if (strlen($raw) === 10 && str_starts_with($raw, '0')) {
+            return substr($raw, 0, 4) . ' ' . substr($raw, 4, 3) . ' ' . substr($raw, 7);
+        }
+
+        return $this->voter_phone;
+    }
+
+    /**
+     * The reference an organiser would quote back to the voter: the M-Pesa
+     * receipt when there is one, otherwise our own vote reference.
+     */
+    public function getDisplayReferenceAttribute(): string
+    {
+        $reference = trim((string) $this->payment_reference);
+
+        if ($reference === '' || str_starts_with($reference, 'FREE-')) {
+            return (string) $this->vote_ref;
+        }
+
+        return $reference;
+    }
+
+    /**
+     * Organisers read times in East Africa Time, the app stores UTC.
+     */
+    public function getLocalCreatedAtAttribute(): ?string
+    {
+        return $this->created_at
+            ?->copy()
+            ->timezone(\App\Support\SiteClock::tz())
+            ->format('Y-m-d H:i:s');
+    }
+
+    public function isFlagged(): bool
+    {
+        return $this->flagged_at !== null;
     }
 
     // -------------------------------------------------------

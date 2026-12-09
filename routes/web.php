@@ -1787,6 +1787,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin/awards')->name('admin.awards
     Route::get('/categories/{category:id}/export', [App\Http\Controllers\Admin\AdminAwardController::class, 'exportVotes'])->name('votes.export');
     Route::post('/categories/{category:id}/packages', [App\Http\Controllers\Admin\AdminAwardController::class, 'storePackage'])->name('packages.store');
 
+    Route::post('/votes/{vote:id}/flag', [App\Http\Controllers\Admin\AdminAwardController::class, 'flagVote'])->name('votes.flag');
+
     Route::post('/nominees/{nominee:id}/approve', [App\Http\Controllers\Admin\AdminAwardController::class, 'approve'])->name('nominees.approve');
     Route::post('/nominees/{nominee:id}/reject', [App\Http\Controllers\Admin\AdminAwardController::class, 'reject'])->name('nominees.reject');
     Route::delete('/nominees/{nominee:id}', [App\Http\Controllers\Admin\AdminAwardController::class, 'destroyNominee'])->name('nominees.destroy');
