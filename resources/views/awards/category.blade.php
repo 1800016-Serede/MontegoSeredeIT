@@ -176,8 +176,13 @@ body { background: var(--aw-bg); }
                     @if($nominationsOpen)
                         <a class="btn-vote" style="text-decoration:none;"
                            href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $category->slug]) }}">
-                            Nominate someone
+                            <i class="isax isax-user-add me-1"></i> Nominate someone
                         </a>
+                    @else
+                        <span class="btn-vote" style="text-decoration:none;opacity:.5;cursor:not-allowed;"
+                              title="{{ $category->nominationsWindow()['label'] }}">
+                            Nominate · {{ $category->nominationsWindow()['label'] }}
+                        </span>
                     @endif
                 </div>
 

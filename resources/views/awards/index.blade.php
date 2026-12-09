@@ -161,6 +161,13 @@ body { background: var(--aw-bg); }
                         <a class="btn-aw-light" href="{{ $nominateLink }}">
                             <i class="isax isax-user-add"></i> Nominate someone
                         </a>
+                    @else
+                        @php $firstWindow = $categories->first()?->nominationsWindow(); @endphp
+                        <span class="btn-aw-light" style="opacity:.55;cursor:not-allowed;"
+                              title="Nominations are not open right now">
+                            <i class="isax isax-user-add"></i>
+                            Nominate · {{ $firstWindow['label'] ?? 'dates to be announced' }}
+                        </span>
                     @endif
                     @if($voteLink)
                         <a class="btn-aw-outline" href="{{ $voteLink }}">
@@ -247,6 +254,11 @@ body { background: var(--aw-bg); }
                                 <a class="btn-aw-ghost" href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $category->slug]) }}">
                                     Nominate
                                 </a>
+                            @else
+                                <span class="btn-aw-ghost" style="opacity:.5;cursor:not-allowed;"
+                                      title="{{ $category->nominationsWindow()['label'] }}">
+                                    Nominate
+                                </span>
                             @endif
                         </div>
                     </div>
