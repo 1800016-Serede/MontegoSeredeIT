@@ -189,8 +189,8 @@ body { background: var(--aw-bg); }
                 @forelse($nominees as $nominee)
                     <div class="aw-nom mb-3">
                         <div class="aw-avatar">
-                            @if($nominee->image)
-                                <img src="{{ $nominee->image }}" alt="{{ $nominee->name }}">
+                            @if($nominee->image_url)
+                                <img src="{{ $nominee->image_url }}" alt="{{ $nominee->name }}" loading="lazy">
                             @else
                                 {{ $nominee->initials }}
                             @endif
