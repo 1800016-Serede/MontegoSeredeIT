@@ -68,6 +68,13 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Wall-clock zone for organiser-entered dates (event and awards windows).
+    | Times are typed as local time, so comparisons use this zone even though
+    | timestamps are stored in UTC.
+    */
+    'site_timezone' => env('SITE_TIMEZONE', 'Africa/Nairobi'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SiteClock;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -127,24 +128,44 @@ class AwardCategory extends Model
      * The event's dates are the default for every category, so a category only
      * needs its own dates when it genuinely differs from the rest.
      */
-    public function effectiveNominationsOpenAt(): ?\Illuminate\Support\Carbon
+    public function effectiveNominationsOpenAt(): ?\Carbon\Carbon
     {
-        return $this->nominations_open_at ?? $this->event?->awards_nominations_open_at;
+        return SiteClock::parse($this->windowRaw('nominations_open_at', 'awards_nominations_open_at'));
     }
 
-    public function effectiveNominationsCloseAt(): ?\Illuminate\Support\Carbon
+    public function effectiveNominationsCloseAt(): ?\Carbon\Carbon
     {
-        return $this->nominations_close_at ?? $this->event?->awards_nominations_close_at;
+        return SiteClock::parse($this->windowRaw('nominations_close_at', 'awards_nominations_close_at'));
     }
 
-    public function effectiveVotingOpenAt(): ?\Illuminate\Support\Carbon
+    public function effectiveVotingOpenAt(): ?\Carbon\Carbon
     {
-        return $this->voting_open_at ?? $this->event?->awards_voting_open_at;
+        return SiteClock::parse($this->windowRaw('voting_open_at', 'awards_voting_open_at'));
     }
 
-    public function effectiveVotingCloseAt(): ?\Illuminate\Support\Carbon
+    public function effectiveVotingCloseAt(): ?\Carbon\Carbon
     {
-        return $this->voting_close_at ?? $this->event?->awards_voting_close_at;
+        return SiteClock::parse($this->windowRaw('voting_close_at', 'awards_voting_close_at'));
+    }
+
+    /**
+     * The category's own value wins; otherwise the event's window applies.
+     */
+    protected function windowRaw(string $own, string $eventKey): ?string
+    {
+        $raw = $this->getRawOriginal($own);
+
+        if ($raw === null || $raw === '') {
+            $raw = $this->getAttributes()[$own] ?? null;
+        }
+
+        if ($raw !== null && $raw !== '') {
+            return (string) $raw;
+        }
+
+        $eventRaw = $this->event?->getRawOriginal($eventKey);
+
+        return ($eventRaw === null || $eventRaw === '') ? null : (string) $eventRaw;
     }
 
     public function nominationsOpen(): bool
@@ -153,7 +174,7 @@ class AwardCategory extends Model
             return false;
         }
 
-        $now = now();
+        $now = SiteClock::now();
         $opens  = $this->effectiveNominationsOpenAt();
         $closes = $this->effectiveNominationsCloseAt();
 
@@ -174,7 +195,7 @@ class AwardCategory extends Model
             return false;
         }
 
-        $now = now();
+        $now = SiteClock::now();
         $opens  = $this->effectiveVotingOpenAt();
         $closes = $this->effectiveVotingCloseAt();
 
@@ -189,6 +210,50 @@ class AwardCategory extends Model
         return true;
     }
 
+    /**
+     * A plain description of a window for the public pages:
+     * open, soon, closed, or unset when no dates were given at all.
+     */
+    public function windowState(string $kind): array
+    {
+        $opens = $kind === 'voting' ? $this->effectiveVotingOpenAt() : $this->effectiveNominationsOpenAt();
+        $closes = $kind === 'voting' ? $this->effectiveVotingCloseAt() : $this->effectiveNominationsCloseAt();
+        $now = SiteClock::now();
+
+        if (!$this->is_active) {
+            return ['state' => 'closed', 'label' => 'Not running', 'open_at' => $opens, 'close_at' => $closes];
+        }
+
+        if (!$opens && !$closes) {
+            return ['state' => 'open', 'label' => 'Open now', 'open_at' => null, 'close_at' => null];
+        }
+
+        if ($opens && $now->lt($opens)) {
+            return ['state' => 'soon', 'label' => 'Opens ' . $opens->format('j M, H:i'), 'open_at' => $opens, 'close_at' => $closes];
+        }
+
+        if ($closes && $now->gt($closes)) {
+            return ['state' => 'closed', 'label' => 'Closed ' . $closes->format('j M, H:i'), 'open_at' => $opens, 'close_at' => $closes];
+        }
+
+        return [
+            'state'    => 'open',
+            'label'    => $closes ? 'Open until ' . $closes->format('j M, H:i') : 'Open now',
+            'open_at'  => $opens,
+            'close_at' => $closes,
+        ];
+    }
+
+    public function nominationsWindow(): array
+    {
+        return $this->windowState('nominations');
+    }
+
+    public function votingWindow(): array
+    {
+        return $this->windowState('voting');
+    }
+
     public function getVotingStatusLabelAttribute(): string
     {
         if (!$this->is_active) {
@@ -198,11 +263,11 @@ class AwardCategory extends Model
         $opens  = $this->effectiveVotingOpenAt();
         $closes = $this->effectiveVotingCloseAt();
 
-        if ($opens && now()->lt($opens)) {
+        if ($opens && SiteClock::now()->lt($opens)) {
             return 'Opens ' . $opens->format('j M, H:i');
         }
 
-        if ($closes && now()->gt($closes)) {
+        if ($closes && SiteClock::now()->gt($closes)) {
             return 'Voting closed';
         }
 
