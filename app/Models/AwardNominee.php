@@ -114,6 +114,25 @@ class AwardNominee extends Model
     // -------------------------------------------------------
     // Helpers
     // -------------------------------------------------------
+    /**
+     * Uploaded photos are stored as a disk path; pasted ones are absolute URLs.
+     * Views need a usable src either way.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        $image = $this->image;
+
+        if (!$image) {
+            return null;
+        }
+
+        if (Str::startsWith($image, ['http://', 'https://', '//', 'data:'])) {
+            return $image;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($image);
+    }
+
     public function getInitialsAttribute(): string
     {
         $parts = preg_split('/\s+/', trim((string) $this->name)) ?: [];

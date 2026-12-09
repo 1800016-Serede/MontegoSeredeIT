@@ -158,6 +158,7 @@ class AwardController extends Controller
             'organisation'     => ['nullable', 'string', 'max:150'],
             'role_title'       => ['nullable', 'string', 'max:150'],
             'bio'              => ['nullable', 'string', 'max:1500'],
+            'photo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'image'            => ['nullable', 'string', 'max:500'],
             'contact_email'    => ['nullable', 'email', 'max:190'],
             'contact_phone'    => ['nullable', 'string', 'max:30'],
@@ -169,14 +170,24 @@ class AwardController extends Controller
         ], [
             'nominator_phone.regex' => 'Please enter a valid Kenyan phone number (e.g. 0712345678).',
             'consent.accepted'      => 'Please confirm you have permission to nominate this person or business.',
+            'photo.image'           => 'That file is not an image. Use a JPG, PNG or WebP photo.',
+            'photo.mimes'           => 'Use a JPG, PNG or WebP photo.',
+            'photo.max'             => 'That photo is larger than 4 MB. Please choose a smaller one.',
         ]);
 
         if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
         }
 
+        $data = $validator->validated();
+
+        // A photo the nominator uploads wins over a pasted URL.
+        if ($request->hasFile('photo')) {
+            $data['image'] = $request->file('photo')->store('awards/nominees', 'public');
+        }
+
         try {
-            $nominee = $this->awardVotes->submitNomination($awardCategory, $validator->validated());
+            $nominee = $this->awardVotes->submitNomination($awardCategory, $data);
         } catch (\Throwable $e) {
             Log::error('Nomination failed', [
                 'category' => $awardCategory->id,

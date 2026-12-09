@@ -6,7 +6,9 @@ use App\Models\AwardCategory;
 use App\Models\AwardNominee;
 use App\Models\AwardVote;
 use App\Models\AwardVotePackage;
+use App\Mail\AwardVoteReceipt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -395,7 +397,9 @@ class AwardVoteService
 
     public function confirmVote(AwardVote $vote, string $reference, array $payload = []): AwardVote
     {
-        return DB::transaction(function () use ($vote, $reference, $payload) {
+        $justCredited = false;
+
+        $credited = DB::transaction(function () use ($vote, $reference, $payload, &$justCredited) {
             /** @var AwardVote|null $locked */
             $locked = AwardVote::whereKey($vote->getKey())->lockForUpdate()->first();
 
@@ -419,6 +423,8 @@ class AwardVoteService
 
             AwardNominee::whereKey($locked->award_nominee_id)->increment('votes_count', $locked->votes);
 
+            $justCredited = true;
+
             Log::info('Award votes credited', [
                 'vote_ref'  => $locked->vote_ref,
                 'nominee'   => $locked->award_nominee_id,
@@ -427,6 +433,35 @@ class AwardVoteService
 
             return $locked;
         });
+
+        // Receipt goes out once, outside the transaction, and only for the call
+        // that actually credited the votes (gateways retry callbacks).
+        if ($justCredited) {
+            $this->sendVoteReceipt($credited);
+        }
+
+        return $credited;
+    }
+
+    /**
+     * Email the voter their receipt. A mail failure must never undo a payment.
+     */
+    protected function sendVoteReceipt(AwardVote $vote): void
+    {
+        if (!$vote->voter_email) {
+            return;
+        }
+
+        try {
+            $vote->loadMissing('nominee', 'category.event');
+
+            Mail::to($vote->voter_email)->send(new AwardVoteReceipt($vote));
+        } catch (\Throwable $e) {
+            Log::error('Award vote receipt failed', [
+                'vote_ref' => $vote->vote_ref,
+                'error'    => $e->getMessage(),
+            ]);
+        }
     }
 
     public function confirmNomination(AwardNominee $nominee, string $reference, array $payload = []): AwardNominee
