@@ -25,9 +25,12 @@ class AwardController extends Controller
     {
         $this->guardEvent($event);
 
+        // Eight nominees per category fills one row of poster cards on a wide
+        // screen; the count alongside comes from withCount so it stays true.
         $categories = $event->awardCategories()
             ->where('is_active', true)
-            ->with(['approvedNominees' => fn ($q) => $q->limit(3)])
+            ->with(['approvedNominees' => fn ($q) => $q->limit(8)])
+            ->withCount(['nominees as approved_count' => fn ($q) => $q->where('status', 'approved')])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

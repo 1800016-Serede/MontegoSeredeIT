@@ -76,6 +76,33 @@ body { background: var(--aw-bg); }
 .btn-vote:hover { background: #e04300; color: #fff; }
 .btn-vote[disabled] { background: #d7d9e0; cursor: not-allowed; }
 
+/* The ballot: dark panel with the same poster cards as the event page */
+.aw-ballot {
+    background: #0b0e13;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(10,13,18,.08);
+}
+.aw-ballot-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.aw-ballot-head h4 {
+    color: #fff; margin: 0;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.12rem;
+}
+.aw-ballot-sub { color: rgba(255,255,255,.55); font-size: .8rem; font-weight: 600; }
+.aw-ballot .aw-empty-line {
+    color: rgba(255,255,255,.6); text-align: center;
+    padding: 34px 10px; margin: 0; font-size: .9rem;
+}
+@media (max-width: 767.98px) {
+    .aw-ballot { border-radius: 16px; padding: 14px; }
+    .aw-ballot-head h4 { font-size: 1rem; }
+}
+
 
 </style>
 
@@ -149,58 +176,39 @@ body { background: var(--aw-bg); }
         <div class="row g-4">
             <!-- Ballot -->
             <div class="col-lg-8">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="mb-0" style="font-family:'Syne',sans-serif;font-weight:700;">The ballot</h4>
-                    @if($nominationsOpen)
-                        <a class="btn-vote" style="text-decoration:none;"
-                           href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $category->slug]) }}">
-                            <i class="isax isax-user-add me-1"></i> Nominate someone
-                        </a>
+                <div class="aw-ballot">
+                    <div class="aw-ballot-head">
+                        <div>
+                            <h4>The ballot</h4>
+                            <span class="aw-ballot-sub">
+                                {{ $nominees->count() }} {{ \Illuminate\Support\Str::plural('nominee', $nominees->count()) }}
+                                &middot; {{ number_format($totalVotes) }} {{ \Illuminate\Support\Str::plural('vote', (int) $totalVotes) }} so far
+                            </span>
+                        </div>
+                        @if($nominationsOpen)
+                            <a class="btn-vote" style="text-decoration:none;"
+                               href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $category->slug]) }}">
+                                <i class="isax isax-user-add me-1"></i> Nominate someone
+                            </a>
+                        @else
+                            <span class="btn-vote" style="text-decoration:none;opacity:.5;cursor:not-allowed;"
+                                  title="{{ $category->nominationsWindow()['label'] }}">
+                                Nominate &middot; {{ $category->nominationsWindow()['label'] }}
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($nominees->isEmpty())
+                        <p class="aw-empty-line">No approved nominees yet. Check back soon.</p>
                     @else
-                        <span class="btn-vote" style="text-decoration:none;opacity:.5;cursor:not-allowed;"
-                              title="{{ $category->nominationsWindow()['label'] }}">
-                            Nominate · {{ $category->nominationsWindow()['label'] }}
-                        </span>
+                        @include('awards.partials.nominee-cards', [
+                            'nominees'   => $nominees,
+                            'event'      => $event,
+                            'category'   => $category,
+                            'votingOpen' => $votingOpen,
+                        ])
                     @endif
                 </div>
-
-                @forelse($nominees as $nominee)
-                    <div class="aw-nom mb-3">
-                        <div class="aw-avatar">
-                            @if($nominee->image_url)
-                                <img src="{{ $nominee->image_url }}" alt="{{ $nominee->name }}" loading="lazy">
-                            @else
-                                {{ $nominee->initials }}
-                            @endif
-                        </div>
-                        <div class="flex-grow-1">
-                            <h6 class="mb-0">{{ $nominee->name }}</h6>
-                            <div class="org">
-                                {{ $nominee->role_title ? $nominee->role_title : '' }}
-                                @if($nominee->role_title && $nominee->organisation) &middot; @endif
-                                {{ $nominee->organisation }}
-                            </div>
-                            @if($nominee->bio)
-                                <div class="bio">{{ \Illuminate\Support\Str::limit($nominee->bio, 160) }}</div>
-                            @endif
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <span class="aw-tally">{{ number_format($nominee->votes_count) }} votes</span>
-                                @if($votingOpen)
-                                    <a class="btn-vote" style="text-decoration:none;"
-                                       href="{{ route('awards.vote.create', ['event' => $event->slug, 'category' => $category->slug, 'nominee' => $nominee->id]) }}">
-                                        Vote
-                                    </a>
-                                @else
-                                    <button type="button" class="btn-vote" disabled>Voting closed</button>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="aw-panel text-center" style="color:var(--aw-muted);">
-                        No approved nominees yet. Check back soon.
-                    </div>
-                @endforelse
             </div>
 
             <!-- Leaderboard -->

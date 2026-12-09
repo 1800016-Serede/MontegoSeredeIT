@@ -119,107 +119,167 @@
     font-size: 15px;
 }
 
-/* Event cards */
+/* Event cards: poster style, same family as the award nominee cards */
 .events-grid { padding: 50px 0; background: var(--dark); min-height: 60vh; }
 .event-card {
-    background: var(--dark3);
-    border: 1px solid rgba(255,255,255,.06);
-    border-radius: 16px;
-    overflow: hidden;
-    transition: border-color .25s, transform .25s, box-shadow .25s;
+    position: relative;
+    background: #141414;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 18px;
+    padding: 8px;
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
     height: 100%;
     display: flex;
     flex-direction: column;
 }
+.event-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .event-card:hover {
-    border-color: var(--gold);
+    border-color: rgba(201,168,76,.45);
     transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(201,168,76,.15);
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
 }
 .event-card-img {
     position: relative;
-    height: 200px;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
     overflow: hidden;
+    background: #0e0e0e;
+    isolation: isolate;
 }
 .event-card-img img {
     width: 100%; height: 100%;
     object-fit: cover;
-    transition: transform .4s;
+    display: block;
+    transition: transform .45s ease;
 }
-.event-card:hover .event-card-img img { transform: scale(1.05); }
+.event-card:hover .event-card-img img { transform: scale(1.045); }
+.event-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(6,6,6,.34) 0%, rgba(6,6,6,0) 38%, rgba(6,6,6,.72) 100%);
+    pointer-events: none;
+}
 .category-badge {
     position: absolute;
-    top: 12px; left: 12px;
-    background: rgba(0,0,0,.75);
-    backdrop-filter: blur(6px);
-    border: 1px solid var(--border);
+    top: 10px; left: 10px;
+    z-index: 2;
+    background: rgba(8,8,8,.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.16);
     border-radius: 50px;
-    padding: 4px 12px;
-    font-size: .75rem;
-    font-weight: 600;
-    color: var(--gold);
+    padding: 4px 11px;
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--gold-lt);
     text-transform: uppercase;
     letter-spacing: .5px;
 }
 .avail-badge {
     position: absolute;
-    top: 12px; right: 12px;
+    top: 10px; right: 10px;
+    z-index: 2;
     border-radius: 50px;
-    padding: 4px 12px;
-    font-size: .72rem;
+    padding: 4px 11px;
+    font-size: .68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .5px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
-.avail-badge.available  { background: rgba(25,135,84,.85); color: #fff; }
-.avail-badge.almost     { background: rgba(255,193,7,.85);  color: #000; }
-.avail-badge.sold-out   { background: rgba(220,53,69,.85);  color: #fff; }
+.avail-badge.available  { background: rgba(25,135,84,.82); color: #fff; }
+.avail-badge.almost     { background: rgba(255,193,7,.88);  color: #14140f; }
+.avail-badge.sold-out   { background: rgba(220,53,69,.85); color: #fff; }
 .avail-badge.ended      { background: rgba(108,117,125,.85); color: #fff; }
+.event-date-chip {
+    position: absolute;
+    left: 10px; bottom: 10px;
+    z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 44px;
+    padding: 5px 8px;
+    border-radius: 11px;
+    background: rgba(8,8,8,.62);
+    border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    line-height: 1;
+}
+.event-date-chip strong {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.18rem;
+    color: var(--gold-lt);
+    letter-spacing: .5px;
+}
+.event-date-chip span {
+    margin-top: 2px;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.8);
+}
 
-.event-card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+.event-card-body { padding: 13px 6px 6px; flex: 1; display: flex; flex-direction: column; }
 .event-name {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
     color: var(--text);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
-.event-organiser { font-size: .8rem; color: var(--muted); margin-bottom: 12px; }
-.event-meta { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+.event-organiser { font-size: .78rem; color: var(--muted); margin-bottom: 10px; }
+.event-meta { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .event-meta-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: .82rem;
+    font-size: .8rem;
     color: var(--muted);
+    min-width: 0;
 }
-.event-meta-item i { color: var(--gold); font-size: 14px; width: 16px; }
+.event-meta-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-meta-item i { color: var(--gold); font-size: 14px; width: 16px; flex: 0 0 16px; }
 .event-card-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255,255,255,.06);
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,.07);
 }
-.event-price { font-size: .8rem; color: var(--muted); }
-.event-price strong { font-size: 1.1rem; color: var(--gold); display: block; }
+.event-price { font-size: .72rem; color: var(--muted); line-height: 1.2; }
+.event-price strong { font-size: 1.02rem; color: var(--gold-lt); display: block; margin-top: 2px; }
 .btn-get-tickets {
     background: var(--gold);
-    color: #000;
+    color: #14140f;
     border: none;
-    border-radius: 8px;
-    padding: 9px 20px;
-    font-size: .82rem;
-    font-weight: 700;
+    border-radius: 50px;
+    padding: 9px 18px;
+    font-size: .8rem;
+    font-weight: 800;
     text-decoration: none;
     transition: background .2s, transform .15s;
     letter-spacing: .3px;
+    white-space: nowrap;
+    position: relative;
+    z-index: 2;
 }
 .btn-get-tickets:hover {
     background: var(--gold-lt);
-    color: #000;
+    color: #14140f;
     transform: scale(1.03);
+}
+@media (max-width: 575.98px) {
+    .event-card { border-radius: 16px; padding: 7px; }
+    .event-card-img { border-radius: 11px; }
+    .event-name { font-size: .96rem; }
+    .btn-get-tickets { padding: 8px 14px; font-size: .76rem; }
 }
 
 .no-events {
@@ -278,15 +338,21 @@
             @foreach($events as $event)
             <div class="col-lg-4 col-md-6 event-item">
                 <div class="event-card">
+                    <a class="event-hit" href="{{ route('events.show', $event) }}" aria-label="{{ $event->name }}"></a>
                     <div class="event-card-img">
                         @if($event->thumbnail)
-                            <img src="{{ asset('storage/' . $event->thumbnail) }}" alt="{{ $event->name }}">
+                            <img src="{{ asset('storage/' . $event->thumbnail) }}" alt="{{ $event->name }}" loading="lazy">
                         @else
-                            <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80" alt="{{ $event->name }}">
+                            <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80" alt="{{ $event->name }}" loading="lazy">
                         @endif
+                        <span class="event-scrim" aria-hidden="true"></span>
                         <span class="category-badge">{{ $event->category_emoji }} {{ ucfirst($event->category) }}</span>
                         <span class="avail-badge {{ $event->availability_label === 'Sold Out' ? 'sold-out' : ($event->availability_label === 'Almost Full' ? 'almost' : ($event->availability_label === 'Ended' ? 'ended' : 'available')) }}">
                             {{ $event->availability_label }}
+                        </span>
+                        <span class="event-date-chip">
+                            <strong>{{ $event->start_date->format('d') }}</strong>
+                            <span>{{ $event->start_date->format('M') }}</span>
                         </span>
                     </div>
                     <div class="event-card-body">
@@ -297,15 +363,11 @@
                         <div class="event-meta">
                             <div class="event-meta-item">
                                 <i class="isax isax-calendar-1"></i>
-                                {{ $event->start_date->format('D, d M Y') }}
-                            </div>
-                            <div class="event-meta-item">
-                                <i class="isax isax-clock-1"></i>
-                                {{ $event->start_date->format('g:i A') }}
+                                <span>{{ $event->start_date->format('D, d M Y') }} &middot; {{ $event->start_date->format('g:i A') }}</span>
                             </div>
                             <div class="event-meta-item">
                                 <i class="isax isax-location-1"></i>
-                                {{ $event->venue }}@if($event->city), {{ $event->city }}@endif
+                                <span>{{ $event->venue }}@if($event->city), {{ $event->city }}@endif</span>
                             </div>
                         </div>
                         <div class="event-card-footer">
@@ -314,11 +376,11 @@
                                 <strong>KSh {{ number_format($event->min_price) }}</strong>
                             </div>
                             @if($event->availability_label === 'Ended')
-                                <span class="btn-get-tickets" style="background:#555;color:#aaa;cursor:not-allowed;">Event Ended</span>
+                                <span class="btn-get-tickets" style="background:#3a3a3a;color:#8a8a8a;cursor:not-allowed;">Ended</span>
                             @elseif($event->availability_label !== 'Sold Out')
-                                <a href="{{ route('events.show', $event) }}" class="btn-get-tickets">Get Tickets</a>
+                                <a href="{{ route('events.show', $event) }}" class="btn-get-tickets">Get tickets</a>
                             @else
-                                <span class="btn-get-tickets" style="background:#444;cursor:not-allowed;">Sold Out</span>
+                                <span class="btn-get-tickets" style="background:#3a3a3a;color:#8a8a8a;cursor:not-allowed;">Sold out</span>
                             @endif
                         </div>
                     </div>

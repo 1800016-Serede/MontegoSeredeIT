@@ -143,6 +143,95 @@ body { background: var(--aw-bg); }
     border-radius: 16px; padding: 48px 24px; text-align: center;
     color: var(--aw-muted);
 }
+
+/* Categories: one dark block per category, nominee poster cards inside */
+#categories { background: #0b0e13; padding: 8px 0 76px; }
+.aw-block {
+    padding: 34px 0 6px;
+    border-top: 1px solid rgba(255,255,255,.08);
+}
+.aw-block:first-of-type { border-top: 0; padding-top: 26px; }
+.aw-block-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px 24px; flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.aw-block-title h3 {
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    line-height: 1.15;
+    margin: 0 0 6px;
+    letter-spacing: -.2px;
+}
+.aw-block-title p {
+    color: rgba(255,255,255,.58);
+    font-size: .88rem;
+    margin: 0;
+    max-width: 620px;
+}
+.aw-block-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.aw-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.05);
+    color: rgba(255,255,255,.8);
+    border-radius: 50px;
+    padding: 5px 12px;
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .2px;
+    white-space: nowrap;
+}
+.aw-chip.is-open {
+    color: #7ff0b0;
+    border-color: rgba(70,214,138,.35);
+    background: rgba(30,120,74,.2);
+}
+.aw-chip.is-shut { color: rgba(255,255,255,.55); }
+.aw-block-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06);
+    border-radius: 50px;
+    padding: 6px 14px;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.aw-block-link:hover { background: #fc4c00; border-color: #fc4c00; color: #fff; }
+.aw-block-link.is-off { opacity: .45; cursor: not-allowed; }
+.aw-block-link.is-off:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); color: #fff; }
+.aw-more {
+    display: inline-block;
+    margin-top: 14px;
+    color: rgba(255,255,255,.72);
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.aw-more:hover { color: #fff; }
+.aw-block-empty {
+    border: 1px dashed rgba(255,255,255,.14);
+    border-radius: 16px;
+    padding: 30px 22px;
+    text-align: center;
+    color: rgba(255,255,255,.6);
+    font-size: .9rem;
+    margin: 0;
+}
+
+@media (max-width: 767.98px) {
+    #categories { padding-bottom: 56px; }
+    .aw-block { padding-top: 26px; }
+    .aw-block-head { align-items: flex-start; margin-bottom: 14px; gap: 12px; }
+    .aw-block-title p { font-size: .82rem; }
+    .aw-chip { font-size: .7rem; padding: 4px 10px; }
+    .aw-block-link { font-size: .76rem; padding: 5px 12px; }
+}
 </style>
 
 <!-- Hero -->
@@ -216,55 +305,59 @@ body { background: var(--aw-bg); }
             <div class="alert alert-danger">{{ session('error') }}</div>
         @endif
 
-        <div class="row g-4">
-            @foreach($categories as $category)
-                @php
-                    $top = $category->approvedNominees->take(3);
-                    $votingOpen = $category->votingOpen();
-                    $nominationsOpen = $category->nominationsOpen();
-                @endphp
-                <div class="col-lg-4 col-md-6">
-                    <div class="aw-card">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5>{{ $category->name }}</h5>
-                            <span class="aw-badge {{ $votingOpen ? '' : 'closed' }}">
-                                {{ $votingOpen ? 'Voting open' : $category->voting_status_label }}
-                            </span>
-                        </div>
-
+        @forelse($categories as $category)
+            @php
+                $nominees       = $category->approvedNominees;
+                $votingOpen     = $category->votingOpen();
+                $nominationsOpen = $category->nominationsOpen();
+                $catUrl         = route('awards.category', ['event' => $event->slug, 'category' => $category->slug]);
+            @endphp
+            <div class="aw-block" id="category-{{ $category->id }}">
+                <div class="aw-block-head">
+                    <div class="aw-block-title">
+                        <h3>{{ $category->name }}</h3>
                         @if($category->description)
-                            <p class="aw-desc">{{ \Illuminate\Support\Str::limit($category->description, 110) }}</p>
+                            <p>{{ \Illuminate\Support\Str::limit($category->description, 120) }}</p>
                         @endif
-
-                        @forelse($top as $nominee)
-                            <div class="aw-nominee">
-                                <span class="aw-rank {{ $loop->iteration === 1 ? 'top' : '' }}">{{ $loop->iteration }}</span>
-                                <span>{{ $nominee->name }}</span>
-                                <span class="aw-votes">{{ number_format($nominee->votes_count) }}</span>
-                            </div>
-                        @empty
-                            <p class="aw-desc mb-0">No nominees on the ballot yet.</p>
-                        @endforelse
-
-                        <div class="aw-actions">
-                            <a class="btn-aw" href="{{ route('awards.category', ['event' => $event->slug, 'category' => $category->slug]) }}">
-                                {{ $votingOpen ? 'Vote now' : 'View ballot' }}
-                            </a>
-                            @if($nominationsOpen)
-                                <a class="btn-aw-ghost" href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $category->slug]) }}">
-                                    Nominate
-                                </a>
-                            @else
-                                <span class="btn-aw-ghost" style="opacity:.5;cursor:not-allowed;"
-                                      title="{{ $category->nominationsWindow()['label'] }}">
-                                    Nominate
-                                </span>
-                            @endif
-                        </div>
+                    </div>
+                    <div class="aw-block-side">
+                        @php $approvedCount = (int) ($category->approved_count ?? $nominees->count()); @endphp
+                        <span class="aw-chip">{{ $approvedCount }} {{ \Illuminate\Support\Str::plural('nominee', $approvedCount) }}</span>
+                        <span class="aw-chip {{ $votingOpen ? 'is-open' : 'is-shut' }}">
+                            {{ $votingOpen ? 'Voting open' : $category->voting_status_label }}
+                        </span>
+                        <a class="aw-block-link" href="{{ $catUrl }}">See the ballot</a>
+                        @if($nominationsOpen)
+                            <a class="aw-block-link" href="{{ route('awards.nominate', ['event' => $event->slug, 'category' => $category->slug]) }}">Nominate</a>
+                        @else
+                            <span class="aw-block-link is-off" title="{{ $category->nominationsWindow()['label'] }}">Nominate</span>
+                        @endif
                     </div>
                 </div>
-            @endforeach
-        </div>
+
+                @if($nominees->isEmpty())
+                    <p class="aw-block-empty">No nominees on the ballot yet. Be the first to nominate someone.</p>
+                @else
+                    @include('awards.partials.nominee-cards', [
+                        'nominees'   => $nominees,
+                        'event'      => $event,
+                        'category'   => $category,
+                        'votingOpen' => $votingOpen,
+                        'limit'      => 8,
+                    ])
+
+                    @if($approvedCount > $nominees->count())
+                        <a class="aw-more" href="{{ $catUrl }}">
+                            See all {{ $approvedCount }} nominees &rarr;
+                        </a>
+                    @endif
+                @endif
+            </div>
+        @empty
+            <div class="aw-block">
+                <p class="aw-block-empty">No award categories have been published for this event yet.</p>
+            </div>
+        @endforelse
     </div>
 </section>
 @endsection
