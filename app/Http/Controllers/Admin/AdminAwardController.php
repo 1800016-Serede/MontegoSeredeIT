@@ -134,15 +134,98 @@ class AdminAwardController extends Controller
 
         $packages = $category->votePackages()->get();
 
-        $recentVotes = AwardVote::with('nominee')
+        // ---- Recent votes: filterable, searchable, flaggable ------------
+        $voteFilter = $request->get('votes', 'all');
+        $voteSearch = trim((string) $request->get('q', ''));
+
+        $votesBase = fn () => AwardVote::where('award_category_id', $category->id);
+
+        $voteStats = [
+            'all'       => (clone $votesBase())->count(),
+            'confirmed' => (clone $votesBase())->where('payment_status', 'paid')->count(),
+            'pending'   => (clone $votesBase())->where('payment_status', 'pending')->count(),
+            'failed'    => (clone $votesBase())->where('payment_status', 'failed')->count(),
+            'flagged'   => (clone $votesBase())->whereNotNull('flagged_at')->count(),
+            'votes'     => (int) (clone $votesBase())->where('counted', true)->sum('votes'),
+            'revenue'   => (float) (clone $votesBase())->where('payment_status', 'paid')->sum('amount'),
+        ];
+
+        $recentVotes = AwardVote::with(['nominee', 'category'])
             ->where('award_category_id', $category->id)
+            ->when($voteFilter === 'confirmed', fn ($q) => $q->where('payment_status', 'paid'))
+            ->when($voteFilter === 'pending', fn ($q) => $q->where('payment_status', 'pending'))
+            ->when($voteFilter === 'failed', fn ($q) => $q->where('payment_status', 'failed'))
+            ->when($voteFilter === 'flagged', fn ($q) => $q->whereNotNull('flagged_at'))
+            ->when($voteSearch !== '', function ($q) use ($voteSearch) {
+                $like = '%' . $voteSearch . '%';
+
+                // Phones are stored as 2547XXXXXXXX and typed as 07XXXXXXXX,
+                // so a numeric search matches the last nine digits of either.
+                $digits = preg_replace('/\D+/', '', $voteSearch);
+                $tail = strlen($digits) >= 7 ? substr($digits, -9) : null;
+
+                $q->where(function ($w) use ($like, $tail) {
+                    $w->where('voter_name', 'like', $like)
+                        ->orWhere('voter_email', 'like', $like)
+                        ->orWhere('voter_phone', 'like', $like)
+                        ->orWhere('vote_ref', 'like', $like)
+                        ->orWhere('payment_reference', 'like', $like)
+                        ->orWhere('referral_code', 'like', $like)
+                        ->orWhereHas('nominee', fn ($n) => $n->where('name', 'like', $like));
+
+                    if ($tail !== null) {
+                        $w->orWhere('voter_phone', 'like', '%' . $tail . '%');
+                    }
+                });
+            })
             ->orderByDesc('id')
-            ->limit(20)
-            ->get();
+            ->paginate(20, ['*'], 'vpage')
+            ->withQueryString();
 
         return view('admin.awards.nominees', compact(
-            'category', 'nominees', 'stats', 'packages', 'recentVotes', 'status'
+            'category', 'nominees', 'stats', 'packages', 'recentVotes', 'status',
+            'voteStats', 'voteFilter', 'voteSearch'
         ));
+    }
+
+    /**
+     * POST /admin/awards/votes/{vote}/flag
+     *
+     * Marks a vote for review, or clears the mark. Nothing is deleted and the
+     * tally is untouched, so a flagged vote keeps its audit trail.
+     */
+    public function flagVote(Request $request, AwardVote $vote)
+    {
+        $data = $request->validate([
+            'action' => 'required|in:flag,unflag',
+            'reason' => 'nullable|string|max:255',
+        ]);
+
+        if ($data['action'] === 'unflag') {
+            $vote->forceFill([
+                'flagged_at'  => null,
+                'flagged_by'  => null,
+                'flag_reason' => null,
+            ])->save();
+
+            return back()->with('success', 'Vote ' . $vote->vote_ref . ' is no longer flagged.');
+        }
+
+        $vote->forceFill([
+            'flagged_at'  => $vote->flagged_at ?: now(),
+            'flagged_by'  => $vote->flagged_by ?: auth()->id(),
+            'flag_reason' => $data['reason'] ?: $vote->flag_reason,
+        ])->save();
+
+        Log::warning('Award vote flagged for review', [
+            'vote_ref' => $vote->vote_ref,
+            'votes'    => $vote->votes,
+            'amount'   => $vote->amount,
+            'by'       => auth()->id(),
+            'reason'   => $data['reason'] ?? null,
+        ]);
+
+        return back()->with('success', 'Vote ' . $vote->vote_ref . ' flagged for review.');
     }
 
     /**
@@ -278,7 +361,7 @@ class AdminAwardController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['vote_ref', 'nominee', 'votes', 'amount', 'currency', 'method', 'payment_status', 'status', 'voter_email', 'voter_phone', 'referral_code', 'created_at']);
+            fputcsv($out, ['vote_ref', 'nominee', 'votes', 'amount', 'currency', 'method', 'payment_status', 'status', 'voter_email', 'voter_phone', 'referral_code', 'payment_reference', 'flagged', 'flag_reason', 'created_at']);
 
             foreach ($rows as $row) {
                 fputcsv($out, [
@@ -293,6 +376,9 @@ class AdminAwardController extends Controller
                     $row->voter_email,
                     $row->voter_phone,
                     $row->referral_code,
+                    $row->payment_reference,
+                    $row->flagged_at ? 'yes' : 'no',
+                    $row->flag_reason,
                     optional($row->created_at)->toDateTimeString(),
                 ]);
             }
