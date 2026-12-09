@@ -24,6 +24,65 @@ class AwardVoteController extends Controller
     /**
      * POST /events/{event}/awards/{category}/vote
      */
+    /**
+     * GET /events/{event}/awards/{category}/vote/{nominee} — the checkout page.
+     *
+     * Two steps on one page: choose the votes, then pay. Everything the totals
+     * need is rendered server side, the browser only recalculates as you type.
+     */
+    public function create(Event $event, string $category, int $nominee)
+    {
+        $awardCategory = $event->awardCategories()->where('slug', $category)->first();
+
+        if (!$awardCategory || !$awardCategory->is_active) {
+            abort(404);
+        }
+
+        $nomineeModel = $awardCategory->nominees()
+            ->where('id', $nominee)
+            ->where('status', 'approved')
+            ->first();
+
+        if (!$nomineeModel) {
+            abort(404);
+        }
+
+        $categoryUrl = route('awards.category', ['event' => $event->slug, 'category' => $awardCategory->slug]);
+
+        if (!$awardCategory->votingOpen()) {
+            return redirect($categoryUrl)
+                ->with('error', 'Voting is ' . $awardCategory->votingWindow()['label'] . ' for this category.');
+        }
+
+        $packages = $awardCategory->effectiveVotePackages()->sortBy('votes')->values();
+
+        // The best price per vote gets the POPULAR badge, but only when there is
+        // a real choice to make.
+        $popularId = null;
+        if ($packages->count() >= 2) {
+            $popularId = $packages
+                ->sortBy(fn ($p) => ((float) $p->price) / max(1, (int) $p->votes))
+                ->first()?->id;
+        }
+
+        $minVotes = max(1, (int) ($awardCategory->min_votes_per_order ?: 1));
+        $maxVotes = max($minVotes, (int) ($awardCategory->max_votes_per_order ?: 100));
+
+        return view('awards.vote', [
+            'page'           => 'events',
+            'event'          => $event,
+            'category'       => $awardCategory,
+            'nominee'        => $nomineeModel,
+            'packages'       => $packages,
+            'popularId'      => $popularId,
+            'minVotes'       => $minVotes,
+            'maxVotes'       => $maxVotes,
+            'votePrice'      => (float) ($awardCategory->vote_price ?: 0),
+            'currency'       => $awardCategory->currency ?: 'KES',
+            'isFree'         => (bool) $awardCategory->is_free_voting,
+        ]);
+    }
+
     public function store(Event $event, string $category, Request $request)
     {
         $awardCategory = $event->awardCategories()->where('slug', $category)->first();
@@ -34,10 +93,12 @@ class AwardVoteController extends Controller
 
         $validator = Validator::make($request->all(), [
             'nominee_id'     => ['required', 'integer'],
-            'votes'          => ['required', 'integer', 'min:1', 'max:500'],
+            'votes'          => ['nullable', 'integer', 'min:1', 'max:500'],
+            'custom_amount'  => ['nullable', 'numeric', 'min:1', 'max:1000000'],
             'voter_name'     => ['nullable', 'string', 'max:120'],
             'voter_email'    => ['required', 'email', 'max:190'],
             'voter_phone'    => ['required', 'string', 'regex:/^(\+?254|0)[17]\d{8}$/'],
+            'referral_code'  => ['nullable', 'string', 'max:40'],
             'payment_method' => ['required', 'in:mpesa,card,free'],
         ], [
             'voter_phone.regex' => 'Please enter a valid Kenyan phone number (e.g. 0712345678).',
@@ -60,10 +121,12 @@ class AwardVoteController extends Controller
 
         try {
             $vote = $this->awardVotes->createVoteIntent($awardCategory, $nominee, [
-                'votes'          => $request->integer('votes'),
+                'votes'          => $request->integer('votes') ?: null,
+                'custom_amount'  => $request->filled('custom_amount') ? $request->float('custom_amount') : null,
                 'voter_name'     => $request->get('voter_name'),
                 'voter_email'    => $request->get('voter_email'),
                 'voter_phone'    => $request->get('voter_phone'),
+                'referral_code'  => $this->normaliseReferral($request->get('referral_code')),
                 'payment_method' => $request->get('payment_method'),
                 'ip_address'     => $request->ip(),
                 'user_agent'     => (string) $request->userAgent(),
@@ -107,6 +170,20 @@ class AwardVoteController extends Controller
     /**
      * GET /awards/payment/{ref} — waiting screen with polling.
      */
+    /**
+     * Creator codes are free text, but keep them tidy: JANE24, not " jane 24 ".
+     */
+    protected function normaliseReferral(?string $code): ?string
+    {
+        if (!$code) {
+            return null;
+        }
+
+        $clean = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', $code));
+
+        return $clean === '' ? null : substr($clean, 0, 40);
+    }
+
     public function pending(string $ref)
     {
         $resolved = $this->awardVotes->resolveReference($ref);

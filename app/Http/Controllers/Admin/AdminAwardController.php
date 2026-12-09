@@ -278,7 +278,7 @@ class AdminAwardController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['vote_ref', 'nominee', 'votes', 'amount', 'currency', 'method', 'payment_status', 'status', 'voter_email', 'voter_phone', 'created_at']);
+            fputcsv($out, ['vote_ref', 'nominee', 'votes', 'amount', 'currency', 'method', 'payment_status', 'status', 'voter_email', 'voter_phone', 'referral_code', 'created_at']);
 
             foreach ($rows as $row) {
                 fputcsv($out, [
@@ -292,6 +292,7 @@ class AdminAwardController extends Controller
                     $row->status,
                     $row->voter_email,
                     $row->voter_phone,
+                    $row->referral_code,
                     optional($row->created_at)->toDateTimeString(),
                 ]);
             }

@@ -76,29 +76,7 @@ body { background: var(--aw-bg); }
 .btn-vote:hover { background: #e04300; color: #fff; }
 .btn-vote[disabled] { background: #d7d9e0; cursor: not-allowed; }
 
-.aw-chip {
-    border: 1px solid var(--aw-border); border-radius: 10px;
-    padding: 10px 12px; cursor: pointer; text-align: center;
-    background: #fff; transition: all .15s ease;
-}
-.aw-chip:hover { border-color: var(--aw-accent); }
-.aw-chip.active { border-color: var(--aw-accent); background: #fff1ec; }
-.aw-chip .n { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; display: block; }
-.aw-chip .p { font-size: .78rem; color: var(--aw-muted); }
 
-.aw-modal-backdrop {
-    position: fixed; inset: 0; background: rgba(16,19,26,.55);
-    display: none; align-items: center; justify-content: center;
-    z-index: 2000; padding: 16px;
-}
-.aw-modal-backdrop.open { display: flex; }
-.aw-modal {
-    background: #fff; border-radius: 16px; width: 100%; max-width: 520px;
-    max-height: 92vh; overflow-y: auto; padding: 24px;
-}
-.aw-modal h5 { font-family: 'Syne', sans-serif; font-weight: 700; }
-.aw-modal .form-label { font-size: .82rem; font-weight: 600; color: var(--aw-sub); }
-.aw-close { background: none; border: 0; font-size: 1.4rem; line-height: 1; color: var(--aw-muted); }
 </style>
 
 <!-- Header -->
@@ -208,10 +186,10 @@ body { background: var(--aw-bg); }
                             <div class="d-flex justify-content-between align-items-center mt-2">
                                 <span class="aw-tally">{{ number_format($nominee->votes_count) }} votes</span>
                                 @if($votingOpen)
-                                    <button type="button" class="btn-vote"
-                                            onclick="openVote({{ $nominee->id }}, @js($nominee->name))">
+                                    <a class="btn-vote" style="text-decoration:none;"
+                                       href="{{ route('awards.vote.create', ['event' => $event->slug, 'category' => $category->slug, 'nominee' => $nominee->id]) }}">
                                         Vote
-                                    </button>
+                                    </a>
                                 @else
                                     <button type="button" class="btn-vote" disabled>Voting closed</button>
                                 @endif
@@ -255,125 +233,4 @@ body { background: var(--aw-bg); }
         </div>
     </div>
 </section>
-
-<!-- Vote modal -->
-<div class="aw-modal-backdrop" id="voteModal" aria-hidden="true">
-    <div class="aw-modal">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div>
-                <h5 class="mb-0">Vote</h5>
-                <div style="font-size:.85rem;color:var(--aw-muted);">for <span id="nomineeName">—</span></div>
-            </div>
-            <button type="button" class="aw-close" onclick="closeVote()">&times;</button>
-        </div>
-
-        <form method="POST" action="{{ route('awards.vote.store', ['event' => $event->slug, 'category' => $category->slug]) }}" id="voteForm">
-            @csrf
-            <input type="hidden" name="nominee_id" id="nomineeId" value="">
-
-            <label class="form-label d-block">Choose a bundle</label>
-            <div class="row g-2 mb-3">
-                @foreach($packages as $package)
-                    <div class="col-4">
-                        <div class="aw-chip {{ $loop->first ? 'active' : '' }}"
-                             data-votes="{{ $package->votes }}"
-                             onclick="pickBundle(this)">
-                            <span class="n">{{ $package->votes }}</span>
-                            <span class="p">{{ $package->currency }} {{ number_format((float) $package->price, 0) }}</span>
-                        </div>
-                    </div>
-                @endforeach
-
-                @if($packages->isEmpty())
-                    <div class="col-12">
-                        <input type="number" class="form-control" name="votes" id="votesInput"
-                               min="{{ $category->min_votes_per_order }}" max="{{ $category->max_votes_per_order }}"
-                               value="{{ $category->min_votes_per_order }}" required>
-                        <div style="font-size:.78rem;color:var(--aw-muted);margin-top:4px;">
-                            {{ $category->currency }} {{ number_format((float) $category->vote_price, 0) }} per vote
-                        </div>
-                    </div>
-                @else
-                    <input type="hidden" name="votes" id="votesInput" value="{{ $packages->first()->votes }}">
-                @endif
-            </div>
-
-            <div class="row g-2">
-                <div class="col-12">
-                    <label class="form-label">Your name (optional)</label>
-                    <input type="text" class="form-control" name="voter_name" value="{{ old('voter_name') }}" maxlength="120">
-                </div>
-                <div class="col-12">
-                    <label class="form-label">Email</label>
-                    <input type="email" class="form-control" name="voter_email" value="{{ old('voter_email') }}" required>
-                </div>
-                <div class="col-12">
-                    <label class="form-label">M-Pesa phone</label>
-                    <input type="text" class="form-control" name="voter_phone" value="{{ old('voter_phone') }}"
-                           placeholder="0712345678" required>
-                </div>
-            </div>
-
-            @if($category->is_free_voting)
-                <input type="hidden" name="payment_method" value="free">
-                <button type="submit" class="btn-vote w-100 mt-3">Cast free vote</button>
-            @else
-                <label class="form-label d-block mt-3">Pay with</label>
-                <div class="d-flex gap-2">
-                    <label class="aw-chip flex-fill active" style="text-align:center;">
-                        <input type="radio" name="payment_method" value="mpesa" checked hidden>
-                        <span style="font-size:.86rem;font-weight:600;">M-Pesa</span>
-                    </label>
-                    <label class="aw-chip flex-fill" style="text-align:center;">
-                        <input type="radio" name="payment_method" value="card" hidden>
-                        <span style="font-size:.86rem;font-weight:600;">Card</span>
-                    </label>
-                </div>
-                <button type="submit" class="btn-vote w-100 mt-3">Continue to payment</button>
-            @endif
-
-            <p class="mb-0 mt-2" style="font-size:.76rem;color:var(--aw-muted);">
-                Votes are counted only after payment is confirmed.
-            </p>
-        </form>
-    </div>
-</div>
-
-<script>
-function openVote(id, name) {
-    document.getElementById('nomineeId').value = id;
-    document.getElementById('nomineeName').textContent = name;
-    document.getElementById('voteModal').classList.add('open');
-    document.getElementById('voteModal').setAttribute('aria-hidden', 'false');
-}
-
-function closeVote() {
-    document.getElementById('voteModal').classList.remove('open');
-    document.getElementById('voteModal').setAttribute('aria-hidden', 'true');
-}
-
-function pickBundle(el) {
-    document.querySelectorAll('.aw-chip[data-votes]').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    const input = document.getElementById('votesInput');
-    if (input) input.value = el.dataset.votes;
-}
-
-// Highlight the selected payment method chip
-document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
-    radio.addEventListener('change', function () {
-        document.querySelectorAll('input[name="payment_method"]').forEach(function (r) {
-            r.closest('.aw-chip').classList.toggle('active', r.checked);
-        });
-    });
-});
-
-document.getElementById('voteModal').addEventListener('click', function (e) {
-    if (e.target === this) closeVote();
-});
-
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeVote();
-});
-</script>
 @endsection

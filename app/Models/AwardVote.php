@@ -21,6 +21,7 @@ class AwardVote extends Model
         'voter_name',
         'voter_email',
         'voter_phone',
+        'referral_code',
         'payment_method',
         'payment_reference',
         'payment_status',

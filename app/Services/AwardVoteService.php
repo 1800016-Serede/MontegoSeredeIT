@@ -85,6 +85,11 @@ class AwardVoteService
             throw new \RuntimeException('This nominee is not open for voting yet.');
         }
 
+        // "Pay any amount" is converted to whole votes at the per-vote rate.
+        if (isset($data['custom_amount']) && $data['custom_amount'] !== null && $data['custom_amount'] !== '') {
+            $data['votes'] = $category->votesForAmount((float) $data['custom_amount']);
+        }
+
         $votes = (int) ($data['votes'] ?? 1);
         $min   = max(1, (int) ($category->min_votes_per_order ?: 1));
         $max   = (int) ($category->max_votes_per_order ?: 100);
@@ -113,6 +118,7 @@ class AwardVoteService
             'voter_name'            => $data['voter_name'] ?? null,
             'voter_email'           => $data['voter_email'] ?? null,
             'voter_phone'           => $data['voter_phone'] ?? null,
+            'referral_code'         => $data['referral_code'] ?? null,
             'payment_method'        => $method,
             'payment_status'        => 'pending',
             'status'                => 'pending',

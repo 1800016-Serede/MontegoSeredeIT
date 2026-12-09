@@ -286,7 +286,7 @@
                                     <thead>
                                         <tr>
                                             <th>Ref</th><th>Nominee</th><th>Votes</th><th>Amount</th>
-                                            <th>Method</th><th>Payment</th><th>When</th>
+                                            <th>Method</th><th>Payment</th><th>Referral</th><th>When</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -306,10 +306,13 @@
                                                         <span class="badge bg-secondary">Pending</span>
                                                     @endif
                                                 </td>
+                                                <td class="small font-monospace">
+                                                    {{ $vote->referral_code ?: '—' }}
+                                                </td>
                                                 <td class="small text-muted">{{ $vote->created_at?->format('d M H:i') }}</td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="7" class="text-center text-muted py-3">No votes yet.</td></tr>
+                                            <tr><td colspan="8" class="text-center text-muted py-3">No votes yet.</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>
